@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, Sparkles } from "lucide-react";
+import { Flame, History, Sparkles } from "lucide-react";
 import { clsx } from "clsx";
+import { calculateStreakDays, loadScorecards } from "@/lib/storage";
 import { SteppedProgress } from "./SteppedProgress";
 
 interface TopNavProps {
@@ -14,6 +15,11 @@ interface TopNavProps {
 
 export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
   const pathname = usePathname();
+  const [streak, setStreak] = useState<number>(0);
+
+  useEffect(() => {
+    setStreak(calculateStreakDays(loadScorecards()));
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-30 border-b-[1.5px] border-[#1E1B18] bg-[#FAF6F0]/95 backdrop-blur-sm">
@@ -43,6 +49,25 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
         )}
 
         <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            href="/history"
+            title={`${streak} ${streak === 1 ? "day" : "days"} speaking streak`}
+            aria-label={`${streak} ${streak === 1 ? "day" : "days"} speaking streak`}
+            className={clsx(
+              "inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#1E1B18] px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors",
+              streak > 0
+                ? "bg-[#FDF0EB] text-[#B84323] hover:bg-[#F9DDD2]"
+                : "bg-[#FFFFFF] text-[#575049] hover:bg-[#F1E9DC]"
+            )}
+          >
+            <Flame
+              className={clsx(
+                "h-3.5 w-3.5 shrink-0",
+                streak > 0 ? "text-[#D95D39] fill-[#D95D39]" : "text-[#8A8075]"
+              )}
+            />
+            <span className="font-mono-num">{streak}</span>
+          </Link>
           <Link
             href="/topics"
             className={clsx(
