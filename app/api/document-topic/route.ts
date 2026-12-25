@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   extractJsonBlock,
   getSarvamClient,
@@ -41,6 +42,9 @@ function stripSimpleHtml(text: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.documentTopic);
+  if (limited) return limited;
+
   try {
     const formData = await req.formData();
     const docFile = formData.get("file") as File | null;

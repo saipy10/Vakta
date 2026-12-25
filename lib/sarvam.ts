@@ -1,14 +1,21 @@
 import { SarvamAIClient } from "sarvamai";
 import type { SpeechLanguage } from "./types";
 
+let cachedClient: SarvamAIClient | null = null;
+let cachedApiKey: string | null = null;
+
 export function getSarvamClient(): SarvamAIClient {
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     throw new Error("SARVAM_API_KEY is missing from environment variables.");
   }
-  return new SarvamAIClient({
-    apiSubscriptionKey: apiKey,
-  });
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new SarvamAIClient({
+      apiSubscriptionKey: apiKey,
+    });
+    cachedApiKey = apiKey;
+  }
+  return cachedClient;
 }
 
 export function normalizeSpeechLanguage(raw?: string | null): SpeechLanguage {

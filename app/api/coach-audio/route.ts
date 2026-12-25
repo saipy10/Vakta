@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import { getSarvamClient, normalizeSpeechLanguage } from "@/lib/sarvam";
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.coachAudio);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const text = String(body.text || "").trim().slice(0, 1000);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   getSarvamClient,
   normalizeAudioContentType,
@@ -8,6 +9,9 @@ import type { SarvamAI } from "sarvamai";
 const MAX_AUDIO_BYTES = 10_000_000;
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.dictate);
+  if (limited) return limited;
+
   try {
     const formData = await req.formData();
     const audioFile = formData.get("audio") as File | null;

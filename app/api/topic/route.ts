@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   extractJsonBlock,
   getSarvamClient,
@@ -20,6 +21,9 @@ interface TopicApiResponse {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.topic);
+  if (limited) return limited;
+
   let topicTitle = "";
   let domain = "tech";
   let mode: "resources" | "keypoints" | "generate" = "resources";

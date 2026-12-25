@@ -3,6 +3,7 @@ import {
   computeTranscriptMetrics,
   getToastmastersBand,
 } from "@/lib/audio-metrics";
+import { API_LIMITS, enforceRateLimit, safeJsonParse } from "@/lib/rate-limit";
 import {
   extractJsonBlock,
   getSarvamClient,
@@ -68,12 +69,23 @@ interface EvalPayload {
   coachSummaryText: string;
 }
 
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.analyze);
+  if (limited) return limited;
+
   try {
     const formData = await req.formData();
     const audioFile = formData.get("audio") as File | null;
-    const topicTitle = String(formData.get("topicTitle") || "Daily Practice Topic");
-    const topicPrompt = String(formData.get("topicPrompt") || "");
+    if (audioFile && audioFile.size > MAX_AUDIO_BYTES) {
+      return NextResponse.json(
+        { error: "Audio recording must be 25 MB or smaller." },
+        { status: 413 }
+      );
+    }
+    const topicTitle = String(formData.get("topicTitle") || "Daily Practice Topic").slice(0, 200);
+    const topicPrompt = String(formData.get("topicPrompt") || "").slice(0, 2000);
     const domain = String(formData.get("domain") || "tech") as DomainId;
     const template = String(formData.get("template") || "pip") as RecordingTemplateId;
     const screenModeRaw = String(formData.get("screenMode") || "mobile");
@@ -84,7 +96,11 @@ export async function POST(req: NextRequest) {
     const expectedKeyPointsRaw = String(formData.get("expectedKeyPoints") || "[]");
     const acousticRaw = String(formData.get("acoustic") || "{}");
 
-    const expectedKeyPoints: string[] = JSON.parse(expectedKeyPointsRaw);
+    const parsedKeyPoints = safeJsonParse<unknown>(expectedKeyPointsRaw, []);
+    const expectedKeyPoints: string[] = Array.isArray(parsedKeyPoints)
+      ? parsedKeyPoints.map(String).slice(0, 10)
+      : [];
+    const parsedAcoustic = safeJsonParse<Partial<AcousticMetrics>>(acousticRaw, {});
     const acoustic: AcousticMetrics = {
       durationSeconds: 30,
       wpm: 130,
@@ -93,7 +109,7 @@ export async function POST(req: NextRequest) {
       pitchModulation: 65,
       averageRms: 0.12,
       silenceCount: 3,
-      ...JSON.parse(acousticRaw),
+      ...parsedAcoustic,
     };
 
     const client = getSarvamClient();

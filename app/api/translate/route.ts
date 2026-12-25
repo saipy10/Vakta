@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   getSarvamClient,
   normalizeSpeechLanguage,
@@ -7,6 +8,9 @@ import {
 import { SpeechLanguage } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.translate);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const targetLanguage: SpeechLanguage = normalizeSpeechLanguage(

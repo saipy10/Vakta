@@ -3,6 +3,7 @@ import {
   computeTranscriptMetrics,
   getToastmastersBand,
 } from "@/lib/audio-metrics";
+import { API_LIMITS, enforceRateLimit, safeJsonParse } from "@/lib/rate-limit";
 import {
   extractJsonBlock,
   getSarvamClient,
@@ -58,11 +59,18 @@ interface LlmTestPayload {
   habitRecommendation: string;
 }
 
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, API_LIMITS.testSpeech);
+  if (limited) return limited;
+
   try {
     const formData = await req.formData();
     const audioFile = formData.get("audio") as File | null;
-    const audience = String(formData.get("audience") || "General Public").trim();
+    const audience = String(formData.get("audience") || "General Public")
+      .trim()
+      .slice(0, 120);
     const acousticRaw = String(formData.get("acoustic") || "{}");
 
     if (!audioFile || audioFile.size === 0) {
@@ -72,6 +80,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (audioFile.size > MAX_AUDIO_BYTES) {
+      return NextResponse.json(
+        { error: "Audio file must be 25 MB or smaller." },
+        { status: 413 }
+      );
+    }
+
+    const parsedAcoustic = safeJsonParse<Partial<AcousticMetrics>>(acousticRaw, {});
     const acoustic: AcousticMetrics = {
       durationSeconds: 30,
       wpm: 130,
@@ -80,7 +96,7 @@ export async function POST(req: NextRequest) {
       pitchModulation: 55,
       averageRms: 0.1,
       silenceCount: 2,
-      ...JSON.parse(acousticRaw),
+      ...parsedAcoustic,
     };
 
     const client = getSarvamClient();
