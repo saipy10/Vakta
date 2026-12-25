@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+    --paper-canvas: #FAF6F0;
+    --paper-card: #FFFFFF;
+    --paper-kraft: #F1E9DC;
+    --ink-primary: #1E1B18;
+    --ink-body: #575049;
+    --ink-muted: #8A8177;
+    --border-warm: #D8CBB8;
+    --shadow-warm: #E2D7C5;
+    --accent-terracotta: #D95D39;
+    --accent-sage: #3A7D5C;
+    --accent-mustard: #E09F3E;
+    --accent-slate: #3D5A80;
+  }
+
+  html,
+  body {
+    background-color: var(--paper-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), Georgia, serif;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono), monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle SVG Paper-Grain Texture Overlay */
+.paper-grain-bg {
+  position: relative;
+}
+.paper-grain-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Papercut Tactile Elevation Utilities */
+.paper-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid #1E1B18;
+  box-shadow: 4px 4px 0px #E2D7C5;
+  border-radius: 14px;
+}
+
+.paper-card-kraft {
+  background-color: #F1E9DC;
+  border: 1.5px solid #1E1B18;
+  box-shadow: 4px 4px 0px #E2D7C5;
+  border-radius: 14px;
+}
+
+.paper-card-layered {
+  background-color: #FFFFFF;
+  border: 1.5px solid #1E1B18;
+  box-shadow: 0 8px 0 -2px #EAE0D0, 0 8px 0 0 #1E1B18;
+  border-radius: 14px;
+}
+
+.paper-btn {
+  border: 1.5px solid #1E1B18;
+  box-shadow: 3px 3px 0px #1E1B18;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.paper-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1E1B18;
+}
+
+.paper-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #1E1B18;
+}
+
+.paper-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

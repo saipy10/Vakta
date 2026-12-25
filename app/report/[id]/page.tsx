@@ -1,0 +1,449 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  RotateCcw,
+  CheckSquare,
+  MessageSquareQuote,
+  Sparkles,
+  FileText,
+  Gauge,
+  ArrowLeft,
+  VideoOff,
+  AlertTriangle,
+  Brain,
+  Compass,
+  Activity,
+} from "lucide-react";
+import { TopNav } from "@/components/paper/TopNav";
+import { PaperCard } from "@/components/paper/PaperCard";
+import { CutoutBadge } from "@/components/paper/CutoutBadge";
+import { ScoreDial } from "@/components/report/ScoreDial";
+import { TopicChecklist } from "@/components/report/TopicChecklist";
+import { GrammarDiff } from "@/components/report/GrammarDiff";
+import { CoachAudioPlayer } from "@/components/report/CoachAudioPlayer";
+import { DeliveryProsodyPanel } from "@/components/report/DeliveryProsodyPanel";
+import { SpeakingCraftPanel } from "@/components/report/SpeakingCraftPanel";
+import { getToastmastersBand } from "@/lib/audio-metrics";
+import {
+  loadScorecardById,
+  loadVideoBlob,
+  saveActiveTopic,
+  saveScorecard,
+} from "@/lib/storage";
+import { createDemoScorecard } from "@/lib/topics";
+import { AnalysisScorecard } from "@/lib/types";
+
+export default function ReportPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const [scorecard, setScorecard] = useState<AnalysisScorecard | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const id = params?.id;
+    if (!id) return;
+
+    let card = loadScorecardById(id);
+    if (!card && id === "demo-rate-limiter-01") {
+      card = createDemoScorecard();
+      saveScorecard(card);
+    }
+    setScorecard(card);
+
+    let objectUrl: string | null = null;
+    loadVideoBlob(id).then((blob) => {
+      if (blob) {
+        objectUrl = URL.createObjectURL(blob);
+        setVideoUrl(objectUrl);
+      }
+      setLoading(false);
+    });
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [params?.id]);
+
+  const handleReRecord = () => {
+    if (!scorecard) return;
+    saveActiveTopic({
+      id: scorecard.id,
+      domain: scorecard.domain,
+      title: scorecard.topicTitle,
+      prompt: "Beat your previous score by addressing the missed points and coach tip.",
+      estimatedMinutes: 3,
+      expectedKeyPoints: [
+        ...scorecard.topicsCovered.covered,
+        ...scorecard.topicsCovered.missed,
+      ],
+    });
+    router.push("/studio");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <TopNav step={4} />
+        <div className="flex-1 flex items-center justify-center text-[#575049]">
+          Loading your Papercut Scorecard...
+        </div>
+      </div>
+    );
+  }
+
+  if (!scorecard) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <TopNav step={4} />
+        <main className="mx-auto max-w-3xl px-4 py-12 text-center space-y-4">
+          <PaperCard padding="lg" className="space-y-4">
+            <h1 className="font-display text-2xl font-bold text-[#1E1B18]">
+              Report not found
+            </h1>
+            <p className="text-sm text-[#575049]">
+              This scorecard may have been cleared from local browser storage.
+            </p>
+            <Link
+              href="/"
+              className="paper-btn inline-flex items-center gap-2 rounded-xl bg-[#D95D39] px-5 py-2.5 text-sm font-bold text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Daily Topic</span>
+            </Link>
+          </PaperCard>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <TopNav step={4} />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 space-y-5 sm:space-y-7">
+        {/* Header */}
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <CutoutBadge tone="sage">Scorecard Ready</CutoutBadge>
+              <CutoutBadge tone="slate">
+                {scorecard.toastmastersBand ??
+                  getToastmastersBand(scorecard.scores.overallReadiness)}
+              </CutoutBadge>
+              {scorecard.isDemo && (
+                <CutoutBadge tone="mustard">Sample Demo Mode</CutoutBadge>
+              )}
+              <span className="text-xs font-mono-num text-[#575049]">
+                {scorecard.acoustic.durationSeconds}s · {scorecard.acoustic.wpm} WPM ·{" "}
+                {scorecard.acoustic.silenceCount} pauses
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1B18] break-words">
+              {scorecard.topicTitle}
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReRecord}
+            className="paper-btn w-full sm:w-auto self-start md:self-center inline-flex items-center justify-center gap-2 rounded-xl bg-[#D95D39] px-5 py-2.5 text-sm font-bold text-white cursor-pointer shrink-0"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Re-Record & Beat Score</span>
+          </button>
+        </section>
+
+        {/* 5 Metric Score Cards */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
+          <ScoreDial
+            label="Voice Modulation"
+            score={scorecard.scores.voiceModulation}
+            accent="#3D5A80"
+            subtitle={`${scorecard.acoustic.wpm} WPM`}
+          />
+          <ScoreDial
+            label="Topics Covered"
+            score={scorecard.scores.topicsCovered}
+            accent="#3A7D5C"
+            subtitle={`${scorecard.topicsCovered.covered.length} hit`}
+          />
+          <ScoreDial
+            label="Point Framing"
+            score={scorecard.scores.pointFraming}
+            accent="#E09F3E"
+            subtitle="Structure & hook"
+          />
+          <ScoreDial
+            label="Grammar & Clarity"
+            score={scorecard.scores.grammarAndClarity}
+            accent="#D95D39"
+            subtitle={`${scorecard.grammarAndClarity.fillerWordCount} fillers`}
+          />
+          <ScoreDial
+            label="Overall Readiness"
+            score={scorecard.scores.overallReadiness}
+            accent="#1E1B18"
+            subtitle="Composite score"
+            className="col-span-2 sm:col-span-1"
+          />
+        </section>
+
+        {/* Bulbul TTS Coach Audio */}
+        <CoachAudioPlayer
+          summaryText={scorecard.coachSummaryText}
+          initialAudioBase64={scorecard.coachAudioBase64}
+          onAudioLoaded={(b64) => {
+            const updated = { ...scorecard, coachAudioBase64: b64 };
+            setScorecard(updated);
+            saveScorecard(updated);
+          }}
+        />
+
+        {/* Video Replay + Top 3 Actionable Improvements */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <PaperCard className="lg:col-span-7 space-y-3" padding="md">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+                Session Replay
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <CutoutBadge tone="slate">
+                  {scorecard.screenMode === "laptop"
+                    ? "LAPTOP · 16:9"
+                    : "MOBILE · 9:16"}
+                </CutoutBadge>
+                <CutoutBadge tone="kraft">
+                  {scorecard.template.toUpperCase()}
+                </CutoutBadge>
+              </div>
+            </div>
+            {videoUrl ? (
+              <video
+                src={videoUrl}
+                controls
+                className={
+                  scorecard.screenMode === "laptop"
+                    ? "w-full aspect-video rounded-xl border-[1.5px] border-[#1E1B18] bg-[#1E1B18]"
+                    : "mx-auto aspect-[9/16] max-h-[420px] sm:max-h-[500px] max-w-full w-auto rounded-xl border-[1.5px] border-[#1E1B18] bg-[#1E1B18]"
+                }
+              />
+            ) : (
+              <div className="w-full aspect-video rounded-xl border-[1.5px] border-dashed border-[#D8CBB8] bg-[#FAF6F0] flex flex-col items-center justify-center text-center p-6 space-y-2">
+                <VideoOff className="h-8 w-8 text-[#8A8177]" />
+                <div className="text-sm font-semibold text-[#1E1B18]">
+                  {scorecard.isDemo
+                    ? "Sample Demo Report (No local video recorded)"
+                    : "Video replay not found in local IndexedDB"}
+                </div>
+                <p className="text-xs text-[#575049] max-w-sm">
+                  Record your own take in the Studio to watch your portrait or
+                  landscape video replay right here.
+                </p>
+              </div>
+            )}
+          </PaperCard>
+
+          <PaperCard className="lg:col-span-5 space-y-4" padding="md">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+              <Sparkles className="h-4.5 w-4.5 text-[#D95D39]" />
+              Top 3 Fixes for Next Take
+            </h2>
+            <ol className="space-y-3">
+              {scorecard.actionableImprovements.map((tip, i) => (
+                <li
+                  key={i}
+                  className="flex items-start gap-3 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-3.5 text-sm text-[#1E1B18]"
+                >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D95D39] text-xs font-bold text-white font-mono-num">
+                    {i + 1}
+                  </span>
+                  <span className="leading-relaxed">{tip}</span>
+                </li>
+              ))}
+            </ol>
+          </PaperCard>
+        </section>
+
+        {/* What You Spoke (Prominent Verbatim Transcript) */}
+        <PaperCard padding="md" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+              <FileText className="h-4.5 w-4.5 text-[#D95D39]" />
+              What You Spoke
+            </h2>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num text-[#575049]">
+              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+                {scorecard.transcript.split(/\s+/).filter(Boolean).length} words
+              </span>
+              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+                {scorecard.acoustic.wpm} WPM
+              </span>
+              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+                {scorecard.acoustic.durationSeconds}s
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 text-sm sm:text-base text-[#1E1B18] leading-relaxed">
+            {scorecard.transcript}
+          </div>
+        </PaperCard>
+
+        {/* Delivery & Prosody Benchmarks */}
+        <PaperCard padding="md" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+              <Activity className="h-4.5 w-4.5 text-[#3D5A80]" />
+              Delivery &amp; Prosody Benchmarks
+            </h2>
+            <span className="text-[11px] font-medium text-[#575049]">
+              Semitone-normalized pitch · Pause buckets · Filler &amp; dynamic range
+            </span>
+          </div>
+          <DeliveryProsodyPanel
+            acoustic={scorecard.acoustic}
+            fillerWordCount={scorecard.grammarAndClarity.fillerWordCount}
+            rhetoric={scorecard.rhetoric}
+          />
+        </PaperCard>
+
+        {/* Throughline, Hook, Structure & Rhetoric Breakdown */}
+        {(scorecard.throughline ||
+          scorecard.hookAnalysis ||
+          scorecard.structureAnalysis ||
+          scorecard.closingAnalysis ||
+          scorecard.rhetoric) && (
+          <PaperCard padding="md" className="space-y-4">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+              <Compass className="h-4.5 w-4.5 text-[#D95D39]" />
+              Throughline, Hook, Structure &amp; Rhetoric
+            </h2>
+            <SpeakingCraftPanel
+              throughline={scorecard.throughline}
+              hookAnalysis={scorecard.hookAnalysis}
+              structureAnalysis={scorecard.structureAnalysis}
+              closingAnalysis={scorecard.closingAnalysis}
+              rhetoric={scorecard.rhetoric}
+            />
+          </PaperCard>
+        )}
+
+        {/* Topics Covered (Semantic Depth) + Point Framing */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <PaperCard padding="md" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+                <CheckSquare className="h-4.5 w-4.5 text-[#3A7D5C]" />
+                Topic Understanding & Coverage
+              </h2>
+              {scorecard.topicEvaluation && (
+                <CutoutBadge tone="sage">
+                  Depth {scorecard.topicEvaluation.semanticDepthScore}/100
+                </CutoutBadge>
+              )}
+            </div>
+
+            {scorecard.topicEvaluation && (
+              <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-3.5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3A7D5C]">
+                  <Brain className="h-4 w-4 shrink-0" />
+                  <span>{scorecard.topicEvaluation.onTopicVerdict}</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
+                  {scorecard.topicEvaluation.conceptualAccuracy}
+                </p>
+                {scorecard.topicEvaluation.offTopicOrBuzzwordWarning && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[#D95D39]/50 bg-[#D95D39]/10 px-3 py-2 text-xs text-[#A83E1E]">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>
+                      {scorecard.topicEvaluation.offTopicOrBuzzwordWarning}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <TopicChecklist
+              covered={scorecard.topicsCovered.covered}
+              missed={scorecard.topicsCovered.missed}
+              coveredEvidence={scorecard.topicsCovered.coveredEvidence}
+            />
+          </PaperCard>
+
+          <PaperCard padding="md" className="space-y-4">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+              <Gauge className="h-4.5 w-4.5 text-[#E09F3E]" />
+              Point Framing & Narrative Flow
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { label: "Intro Hook", text: scorecard.pointFraming.introHook },
+                { label: "Logical Flow", text: scorecard.pointFraming.logicalFlow },
+                { label: "Examples Used", text: scorecard.pointFraming.examplesUsed },
+                { label: "Conclusion", text: scorecard.pointFraming.conclusion },
+              ].map((block) => (
+                <div
+                  key={block.label}
+                  className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] p-3.5 space-y-1"
+                >
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#575049]">
+                    {block.label}
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
+                    {block.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </PaperCard>
+        </section>
+
+        {/* Grammar & Clarity Rewrites */}
+        <PaperCard padding="md" className="space-y-4">
+          <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+            <MessageSquareQuote className="h-4.5 w-4.5 text-[#3D5A80]" />
+            Grammar, Fillers & Phrasing Rewrites
+          </h2>
+          <GrammarDiff
+            fillerWordCount={scorecard.grammarAndClarity.fillerWordCount}
+            fillerWordsFound={scorecard.grammarAndClarity.fillerWordsFound}
+            rewrites={scorecard.grammarAndClarity.rewrites}
+          />
+        </PaperCard>
+
+        {/* Sarvam Prism Calibrated Rubric */}
+        <PaperCard padding="md" className="space-y-4">
+          <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+            Sarvam Prism Calibrated Rubric
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {scorecard.prismRubric.map((row) => (
+              <div
+                key={row.dimension}
+                className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] p-3.5 space-y-1"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                  <span className="font-display text-sm font-bold text-[#1E1B18]">
+                    {row.dimension}
+                  </span>
+                  <div className="flex items-center gap-2 font-mono-num text-xs">
+                    <span className="font-bold text-[#3A7D5C]">
+                      {row.score}/100
+                    </span>
+                    <span className="text-[#575049]">
+                      ({Math.round(row.confidence * 100)}% conf)
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-[#575049]">{row.rationale}</p>
+              </div>
+            ))}
+          </div>
+        </PaperCard>
+      </main>
+    </div>
+  );
+}
