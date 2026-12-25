@@ -16,6 +16,8 @@ import {
   Brain,
   Compass,
   Activity,
+  Languages,
+  Loader2,
 } from "lucide-react";
 import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
@@ -34,7 +36,21 @@ import {
   saveScorecard,
 } from "@/lib/storage";
 import { createDemoScorecard } from "@/lib/topics";
-import { AnalysisScorecard } from "@/lib/types";
+import { AnalysisScorecard, SpeechLanguage } from "@/lib/types";
+
+interface TranslatedReportView {
+  transcript: string;
+  coachSummaryText: string;
+  actionableImprovements: string[];
+  rewrites: { youSaid: string; betterPhrasing: string; reason: string }[];
+}
+
+const REPORT_LANG_OPTIONS: { code: "original" | SpeechLanguage; label: string }[] = [
+  { code: "original", label: "Original" },
+  { code: "en-IN", label: "English" },
+  { code: "hi-IN", label: "Hindi" },
+  { code: "mr-IN", label: "Marathi" },
+];
 
 export default function ReportPage() {
   const params = useParams<{ id: string }>();
@@ -42,6 +58,12 @@ export default function ReportPage() {
   const [scorecard, setScorecard] = useState<AnalysisScorecard | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [viewLang, setViewLang] = useState<"original" | SpeechLanguage>("original");
+  const [translations, setTranslations] = useState<
+    Partial<Record<SpeechLanguage, TranslatedReportView>>
+  >({});
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState<string | null>(null);
 
   useEffect(() => {
     const id = params?.id;
@@ -76,12 +98,79 @@ export default function ReportPage() {
       title: scorecard.topicTitle,
       prompt: "Beat your previous score by addressing the missed points and coach tip.",
       estimatedMinutes: 3,
+      language: scorecard.languageCode,
       expectedKeyPoints: [
         ...scorecard.topicsCovered.covered,
         ...scorecard.topicsCovered.missed,
       ],
     });
     router.push("/studio");
+  };
+
+  const handleSelectViewLang = async (next: "original" | SpeechLanguage) => {
+    if (!scorecard || next === viewLang) return;
+    setTranslateError(null);
+    if (next === "original" || translations[next]) {
+      setViewLang(next);
+      return;
+    }
+
+    setTranslating(true);
+    try {
+      const rewrites = scorecard.grammarAndClarity.rewrites || [];
+      const texts: string[] = [
+        scorecard.transcript,
+        scorecard.coachSummaryText,
+        ...scorecard.actionableImprovements,
+        ...rewrites.flatMap((r) => [r.betterPhrasing, r.reason]),
+      ];
+
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          texts,
+          sourceLanguage: "auto",
+          targetLanguage: next,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.translations)) {
+        throw new Error(data.error || "Translation failed.");
+      }
+
+      const out = data.translations as string[];
+      const tipCount = scorecard.actionableImprovements.length;
+      let cursor = 2 + tipCount;
+      const translatedRewrites = rewrites.map((r) => {
+        const betterPhrasing = out[cursor++] || r.betterPhrasing;
+        const reason = out[cursor++] || r.reason;
+        return {
+          youSaid: r.youSaid,
+          betterPhrasing,
+          reason,
+        };
+      });
+
+      setTranslations((prev) => ({
+        ...prev,
+        [next]: {
+          transcript: out[0] || scorecard.transcript,
+          coachSummaryText: out[1] || scorecard.coachSummaryText,
+          actionableImprovements: out
+            .slice(2, 2 + tipCount)
+            .map((t, i) => t || scorecard.actionableImprovements[i]),
+          rewrites: translatedRewrites,
+        },
+      }));
+      setViewLang(next);
+    } catch (err) {
+      setTranslateError(
+        err instanceof Error ? err.message : "Could not translate report."
+      );
+    } finally {
+      setTranslating(false);
+    }
   };
 
   if (loading) {
@@ -120,6 +209,18 @@ export default function ReportPage() {
     );
   }
 
+  const activeTranslation =
+    viewLang !== "original" ? translations[viewLang] : undefined;
+  const displayTranscript = activeTranslation?.transcript ?? scorecard.transcript;
+  const displayCoachSummary =
+    activeTranslation?.coachSummaryText ?? scorecard.coachSummaryText;
+  const displayImprovements =
+    activeTranslation?.actionableImprovements ?? scorecard.actionableImprovements;
+  const displayRewrites =
+    activeTranslation?.rewrites ?? scorecard.grammarAndClarity.rewrites;
+  const coachLanguage: SpeechLanguage =
+    viewLang !== "original" ? viewLang : scorecard.languageCode ?? "en-IN";
+
   return (
     <div className="min-h-screen flex flex-col">
       <TopNav step={4} />
@@ -137,6 +238,14 @@ export default function ReportPage() {
               {scorecard.isDemo && (
                 <CutoutBadge tone="mustard">Sample Demo Mode</CutoutBadge>
               )}
+              {scorecard.detectedLanguage && (
+                <CutoutBadge tone="kraft">
+                  Saaras: {scorecard.detectedLanguage}
+                  {typeof scorecard.detectedLanguageConfidence === "number"
+                    ? ` (${Math.round(scorecard.detectedLanguageConfidence * 100)}%)`
+                    : ""}
+                </CutoutBadge>
+              )}
               <span className="text-xs font-mono-num text-[#575049]">
                 {scorecard.acoustic.durationSeconds}s · {scorecard.acoustic.wpm} WPM ·{" "}
                 {scorecard.acoustic.silenceCount} pauses
@@ -147,15 +256,45 @@ export default function ReportPage() {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReRecord}
-            className="paper-btn w-full sm:w-auto self-start md:self-center inline-flex items-center justify-center gap-2 rounded-xl bg-[#D95D39] px-5 py-2.5 text-sm font-bold text-white cursor-pointer shrink-0"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>Re-Record & Beat Score</span>
-          </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 self-start md:self-center shrink-0">
+            <div className="inline-flex items-center gap-1 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-1">
+              <Languages className="h-3.5 w-3.5 text-[#3D5A80] ml-1.5 mr-0.5 shrink-0" />
+              {REPORT_LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  disabled={translating}
+                  onClick={() => handleSelectViewLang(opt.code)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                    viewLang === opt.code
+                      ? "bg-[#3D5A80] text-white"
+                      : "text-[#575049] hover:text-[#1E1B18]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+              {translating && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3D5A80] mx-1" />
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleReRecord}
+              className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#D95D39] px-5 py-2.5 text-sm font-bold text-white cursor-pointer shrink-0"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Re-Record & Beat Score</span>
+            </button>
+          </div>
         </section>
+
+        {translateError && (
+          <div className="rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-2.5 text-xs font-medium text-[#A83E1E]">
+            {translateError}
+          </div>
+        )}
 
         {/* 5 Metric Score Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
@@ -194,9 +333,13 @@ export default function ReportPage() {
 
         {/* Bulbul TTS Coach Audio */}
         <CoachAudioPlayer
-          summaryText={scorecard.coachSummaryText}
-          initialAudioBase64={scorecard.coachAudioBase64}
+          summaryText={displayCoachSummary}
+          languageCode={coachLanguage}
+          initialAudioBase64={
+            viewLang === "original" ? scorecard.coachAudioBase64 : undefined
+          }
           onAudioLoaded={(b64) => {
+            if (viewLang !== "original") return;
             const updated = { ...scorecard, coachAudioBase64: b64 };
             setScorecard(updated);
             saveScorecard(updated);
@@ -253,7 +396,7 @@ export default function ReportPage() {
               Top 3 Fixes for Next Take
             </h2>
             <ol className="space-y-3">
-              {scorecard.actionableImprovements.map((tip, i) => (
+              {displayImprovements.map((tip, i) => (
                 <li
                   key={i}
                   className="flex items-start gap-3 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-3.5 text-sm text-[#1E1B18]"
@@ -288,7 +431,7 @@ export default function ReportPage() {
             </div>
           </div>
           <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 text-sm sm:text-base text-[#1E1B18] leading-relaxed">
-            {scorecard.transcript}
+            {displayTranscript}
           </div>
         </PaperCard>
 
@@ -410,15 +553,22 @@ export default function ReportPage() {
           <GrammarDiff
             fillerWordCount={scorecard.grammarAndClarity.fillerWordCount}
             fillerWordsFound={scorecard.grammarAndClarity.fillerWordsFound}
-            rewrites={scorecard.grammarAndClarity.rewrites}
+            rewrites={displayRewrites}
           />
         </PaperCard>
 
         {/* Sarvam Prism Calibrated Rubric */}
         <PaperCard padding="md" className="space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#1E1B18]">
-            Sarvam Prism Calibrated Rubric
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+              Sarvam Prism Calibrated Rubric
+            </h2>
+            <CutoutBadge tone={scorecard.prismSource === "sarvam-prism" ? "sage" : "kraft"}>
+              {scorecard.prismSource === "sarvam-prism"
+                ? "Calibrated by sarvam-prism"
+                : "Rubric Evaluation"}
+            </CutoutBadge>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {scorecard.prismRubric.map((row) => (
               <div

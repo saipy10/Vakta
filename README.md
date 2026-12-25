@@ -52,13 +52,17 @@
 
 ## Sarvam AI Products Used
 
-Vakta integrates three core **Sarvam AI** capabilities via the `sarvamai` SDK:
+Vakta integrates seven **Sarvam AI** capabilities via the `sarvamai` SDK:
 
-| Sarvam Product | Model | Role in Vakta |
+| Sarvam Product | Model / Endpoint | Role in Vakta |
 | :--- | :--- | :--- |
-| **Saaras Speech-to-Text** | `saaras:v4` | Verbatim transcription of recorded practice sessions (`mode: "verbatim"`, auto language detection). |
-| **Sarvam 105B LLM** | `sarvam-105b` | Generates fresh 3-minute speaking topics, study briefs, and structured JSON evaluations (TED throughline, hook analysis, Sparkline/PREP structure, rhetoric, grammar rewrites, and Prism rubric scores). |
-| **Bulbul Text-to-Speech** | `bulbul:v3` | Synthesizes natural spoken coaching feedback (`speaker: "shubh"`, `en-IN`) playable directly in the scorecard. |
+| **Saaras Speech-to-Text** | `saaras:v4` | Verbatim transcription of recorded practice sessions (`mode: "verbatim"`, auto language detection with detected language & confidence displayed on the scorecard). |
+| **Sarvam 105B LLM** | `sarvam-105b` | Generates fresh 3-minute speaking topics, study briefs, document-based practice capsules, and structured JSON evaluations (throughline, hook, Sparkline/PREP structure, rhetoric, and grammar rewrites). |
+| **Sarvam Prism** | `sarvam-prism` (`POST /v2/systemone`) | Real calibrated probabilities and confidence scores for on-topic verification, opening hook type, wasted opening detection, closing type, structural framework, and the 4 rubric dimensions. |
+| **Bulbul Text-to-Speech** | `bulbul:v3` | Synthesizes natural spoken coaching feedback (`speaker: "shubh"`) in the user's selected or translated language (`en-IN`, `hi-IN`, `mr-IN`). |
+| **Mayura / Sarvam Translate** | `mayura:v1` | Translates generated topics, study briefs, cue outlines, and full scorecards (transcript, coaching summary, top fixes, and grammar rewrites) across English, Hindi, and Marathi. |
+| **Document AI** | `sarvam-vision-v1` (`/doc-ai/v1/job/parse`) | Parses uploaded PDFs, resumes, pitch decks, and slide images into structured text to generate custom 3-minute practice capsules. |
+| **Dictate** | `dictate-v1` (`/v2/dictate`) | Voice-to-clean-text input for Custom Topics with punctuation cleanup (separate from Saaras verbatim evaluation). |
 
 ---
 
@@ -111,9 +115,12 @@ Vakta supports practicing and evaluating speeches across multiple Indian languag
 vakta/
 ├── app/
 │   ├── api/
-│   │   ├── analyze/route.ts       # Saaras STT + Sarvam 105B scorecard evaluation
-│   │   ├── coach-audio/route.ts   # Bulbul v3 spoken coach TTS
-│   │   └── topic/route.ts         # Sarvam 105B topic & study brief generation
+│   │   ├── analyze/route.ts       # Saaras STT + Sarvam 105B + Sarvam Prism calibration
+│   │   ├── coach-audio/route.ts   # Language-aware Bulbul v3 spoken coach TTS
+│   │   ├── dictate/route.ts       # Sarvam Dictate clean voice-to-text for custom topics
+│   │   ├── document-topic/route.ts # Sarvam Document AI parse + 105B capsule builder
+│   │   ├── topic/route.ts         # Sarvam 105B topic/brief generation + Mayura translation
+│   │   └── translate/route.ts     # Mayura v1 batch/single translation endpoint
 │   ├── history/page.tsx           # Speaking streak & past sessions
 │   ├── report/[id]/page.tsx       # Full scorecard, prosody, rhetoric & coach audio
 │   ├── studio/page.tsx            # Camera-first recording studio

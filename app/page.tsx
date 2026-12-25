@@ -1,8 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Sparkles,
@@ -10,21 +9,26 @@ import {
   Layers,
   Video,
   Award,
+  X,
 } from "lucide-react";
 import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
-import { createDemoScorecard } from "@/lib/topics";
-import { saveScorecard } from "@/lib/storage";
+
+const VAKTA_VIDEO_EMBED_URL =
+  "https://www.youtube.com/embed/zwqas8V_dus?autoplay=1&rel=0";
 
 export default function StartPage() {
-  const router = useRouter();
+  const [showVideoModal, setShowVideoModal] = useState(false);
 
-  const handleLaunchDemo = () => {
-    const demo = createDemoScorecard();
-    saveScorecard(demo);
-    router.push(`/report/${demo.id}`);
-  };
+  useEffect(() => {
+    if (!showVideoModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowVideoModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showVideoModal]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -37,7 +41,10 @@ export default function StartPage() {
           className="w-full text-center space-y-6 sm:space-y-8 py-8 sm:py-14"
         >
           <div className="flex justify-center">
-            <CutoutBadge tone="terracotta" className="text-[11px] sm:text-xs text-center">
+            <CutoutBadge
+              tone="terracotta"
+              className="text-[11px] sm:text-xs text-center"
+            >
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               Powered by Sarvam 105B · Saaras · Bulbul
             </CutoutBadge>
@@ -50,16 +57,16 @@ export default function StartPage() {
               Improve daily.
             </h1>
             <p className="text-sm sm:text-lg text-[#575049] leading-relaxed">
-              Pick a topic capsule, record a 3-minute video with live outline
-              guides, and get instant AI coaching on your voice, framing, and
-              clarity.
+              Take a quick speaking test tailored to your audience, uncover
+              gaps in hooks, throughlines, and modulation, then build your daily
+              speaking habit.
             </p>
           </div>
 
-          {/* Primary Start CTA + Sample Demo */}
+          {/* Primary Start CTA + What's Vakta Video */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2">
             <Link
-              href="/topics"
+              href="/test"
               className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#D95D39] px-8 py-3.5 sm:py-4 text-base sm:text-lg font-bold text-white cursor-pointer"
             >
               <span>Start</span>
@@ -68,11 +75,11 @@ export default function StartPage() {
 
             <button
               type="button"
-              onClick={handleLaunchDemo}
+              onClick={() => setShowVideoModal(true)}
               className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E09F3E] px-6 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-[#1E1B18] cursor-pointer"
             >
               <PlayCircle className="h-5 w-5" />
-              <span>1-Click Sample Demo</span>
+              <span>What&apos;s Vakta</span>
             </button>
           </div>
 
@@ -81,20 +88,21 @@ export default function StartPage() {
             <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D95D39]">
                 <Layers className="h-4 w-4" />
-                Step 1 · Topic Capsules
+                Step 1 · Speaking Test
               </div>
               <p className="text-sm font-semibold text-[#1E1B18]">
-                Choose a topic capsule
+                Diagnose your delivery
               </p>
               <p className="text-xs text-[#575049]">
-                Browse tech, finance, product, leadership, or enter your own.
+                Pick your audience, share a short clip, and check monotony,
+                hooks, and throughlines.
               </p>
             </div>
 
             <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D5A80]">
                 <Video className="h-4 w-4" />
-                Step 2 · Snap Studio
+                Step 2 · Daily Habit
               </div>
               <p className="text-sm font-semibold text-[#1E1B18]">
                 Record video with outlines
@@ -121,6 +129,48 @@ export default function StartPage() {
           </div>
         </PaperCard>
       </main>
+
+      {/* What's Vakta Video Modal */}
+      {showVideoModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B18]/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowVideoModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="What's Vakta Video"
+        >
+          <div
+            className="relative w-full max-w-3xl rounded-2xl border-[2px] border-[#1E1B18] bg-[#FAF6F0] p-3 sm:p-4 shadow-[6px_6px_0px_#1E1B18]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 px-1">
+              <div className="flex items-center gap-2">
+                <PlayCircle className="h-5 w-5 text-[#D95D39]" />
+                <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+                  What&apos;s Vakta
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowVideoModal(false)}
+                aria-label="Close video"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#1E1B18] bg-white text-[#1E1B18] hover:bg-[#F1E9DC] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="relative w-full overflow-hidden rounded-xl border-[1.5px] border-[#1E1B18] bg-black aspect-video">
+              <iframe
+                src={VAKTA_VIDEO_EMBED_URL}
+                title="What's Vakta"
+                className="absolute inset-0 h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

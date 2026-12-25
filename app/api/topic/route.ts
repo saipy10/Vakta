@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { extractJsonBlock, getSarvamClient } from "@/lib/sarvam";
+import {
+  extractJsonBlock,
+  getSarvamClient,
+  normalizeSpeechLanguage,
+  translateTextChunked,
+} from "@/lib/sarvam";
 import { toThreeWordOutline } from "@/lib/topics";
-import { StudyBrief } from "@/lib/types";
+import { SpeechLanguage, StudyBrief } from "@/lib/types";
 
 interface TopicApiResponse {
   title?: string;
@@ -10,6 +15,8 @@ interface TopicApiResponse {
   expectedKeyPoints: string[];
   outlinePoints: string[];
   source: "sarvam-105b";
+  language: SpeechLanguage;
+  translationSource?: "mayura:v1";
 }
 
 export async function POST(req: NextRequest) {
@@ -17,11 +24,15 @@ export async function POST(req: NextRequest) {
   let domain = "tech";
   let mode: "resources" | "keypoints" | "generate" = "resources";
   let excludeTitles: string[] = [];
+  let language: SpeechLanguage = "en-IN";
 
   try {
     const body = await req.json();
     topicTitle = String(body.topicTitle || "").trim().slice(0, 200);
     domain = String(body.domain || domain);
+    language = normalizeSpeechLanguage(
+      typeof body.language === "string" ? body.language : undefined
+    );
     mode =
       body.mode === "keypoints"
         ? "keypoints"
@@ -84,17 +95,51 @@ Return ONLY valid JSON with this exact schema:
         throw new Error("Incomplete generated topic from Sarvam 105B");
       }
 
-      const outlinePoints =
+      const rawOutlinePoints =
         Array.isArray(parsed.outlinePoints) && parsed.outlinePoints.length > 0
           ? parsed.outlinePoints.slice(0, 5).map(toThreeWordOutline)
           : keyPoints.map(toThreeWordOutline);
 
+      let finalTitle = parsed.title.trim();
+      let finalPrompt = parsed.prompt.trim();
+      let finalKeyPoints = keyPoints;
+      let finalOutlinePoints = rawOutlinePoints;
+      let translationSource: "mayura:v1" | undefined;
+
+      if (language !== "en-IN") {
+        try {
+          const [tTitle, tPrompt, tKeys, tOutlines] = await Promise.all([
+            translateTextChunked(client, finalTitle, language, "en-IN"),
+            translateTextChunked(client, finalPrompt, language, "en-IN"),
+            Promise.all(
+              finalKeyPoints.map((kp) =>
+                translateTextChunked(client, kp, language, "en-IN")
+              )
+            ),
+            Promise.all(
+              finalOutlinePoints.map((op) =>
+                translateTextChunked(client, op, language, "en-IN")
+              )
+            ),
+          ]);
+          finalTitle = tTitle;
+          finalPrompt = tPrompt;
+          finalKeyPoints = tKeys;
+          finalOutlinePoints = tOutlines;
+          translationSource = "mayura:v1";
+        } catch (trErr) {
+          console.warn("[/api/topic] Mayura translation skipped:", trErr);
+        }
+      }
+
       const payload: TopicApiResponse = {
-        title: parsed.title.trim(),
-        prompt: parsed.prompt.trim(),
-        expectedKeyPoints: keyPoints,
-        outlinePoints,
+        title: finalTitle,
+        prompt: finalPrompt,
+        expectedKeyPoints: finalKeyPoints,
+        outlinePoints: finalOutlinePoints,
         source: "sarvam-105b",
+        language,
+        ...(translationSource ? { translationSource } : {}),
       };
 
       return NextResponse.json(payload);
@@ -155,27 +200,71 @@ Return ONLY valid JSON with this exact schema:
       throw new Error("Sarvam 105B returned an incomplete study brief");
     }
 
-    const outlinePoints =
+    let finalKeyPoints = keyPoints;
+    let finalOutlinePoints =
       Array.isArray(parsed.outlinePoints) && parsed.outlinePoints.length > 0
         ? parsed.outlinePoints.slice(0, 5).map(toThreeWordOutline)
         : keyPoints.map(toThreeWordOutline);
+    let studyBrief: StudyBrief | undefined =
+      mode === "resources"
+        ? {
+            coreConcept: parsed.coreConcept!.trim(),
+            keySubTopics: keyPoints,
+            analogy: parsed.analogy!.trim(),
+            readingAngles: Array.isArray(parsed.readingAngles)
+              ? parsed.readingAngles.slice(0, 3)
+              : [],
+          }
+        : undefined;
+    let translationSource: "mayura:v1" | undefined;
+
+    if (language !== "en-IN") {
+      try {
+        const [tKeys, tOutlines] = await Promise.all([
+          Promise.all(
+            finalKeyPoints.map((kp) =>
+              translateTextChunked(client, kp, language, "en-IN")
+            )
+          ),
+          Promise.all(
+            finalOutlinePoints.map((op) =>
+              translateTextChunked(client, op, language, "en-IN")
+            )
+          ),
+        ]);
+        finalKeyPoints = tKeys;
+        finalOutlinePoints = tOutlines;
+
+        if (studyBrief) {
+          const [tCore, tAnalogy, tAngles] = await Promise.all([
+            translateTextChunked(client, studyBrief.coreConcept, language, "en-IN"),
+            translateTextChunked(client, studyBrief.analogy, language, "en-IN"),
+            Promise.all(
+              studyBrief.readingAngles.map((a) =>
+                translateTextChunked(client, a, language, "en-IN")
+              )
+            ),
+          ]);
+          studyBrief = {
+            coreConcept: tCore,
+            keySubTopics: tKeys,
+            analogy: tAnalogy,
+            readingAngles: tAngles,
+          };
+        }
+        translationSource = "mayura:v1";
+      } catch (trErr) {
+        console.warn("[/api/topic] Mayura translation skipped:", trErr);
+      }
+    }
 
     const payload: TopicApiResponse = {
-      expectedKeyPoints: keyPoints,
-      outlinePoints,
+      expectedKeyPoints: finalKeyPoints,
+      outlinePoints: finalOutlinePoints,
       source: "sarvam-105b",
-      ...(mode === "resources"
-        ? {
-            studyBrief: {
-              coreConcept: parsed.coreConcept!.trim(),
-              keySubTopics: keyPoints,
-              analogy: parsed.analogy!.trim(),
-              readingAngles: Array.isArray(parsed.readingAngles)
-                ? parsed.readingAngles.slice(0, 3)
-                : [],
-            },
-          }
-        : {}),
+      language,
+      ...(translationSource ? { translationSource } : {}),
+      ...(studyBrief ? { studyBrief } : {}),
     };
 
     return NextResponse.json(payload);

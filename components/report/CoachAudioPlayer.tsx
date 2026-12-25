@@ -1,16 +1,25 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Volume2, Play, Square, Loader2 } from "lucide-react";
+import { SpeechLanguage } from "@/lib/types";
 
 interface CoachAudioPlayerProps {
   summaryText: string;
+  languageCode?: SpeechLanguage;
   initialAudioBase64?: string;
   onAudioLoaded?: (base64: string) => void;
 }
 
+const LANGUAGE_LABEL: Record<SpeechLanguage, string> = {
+  "en-IN": "EN",
+  "hi-IN": "HI",
+  "mr-IN": "MR",
+};
+
 export function CoachAudioPlayer({
   summaryText,
+  languageCode = "en-IN",
   initialAudioBase64,
   onAudioLoaded,
 }: CoachAudioPlayerProps) {
@@ -21,6 +30,16 @@ export function CoachAudioPlayer({
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlaying(false);
+    setError(null);
+    setAudioBase64(initialAudioBase64);
+  }, [summaryText, languageCode, initialAudioBase64]);
 
   const handlePlay = async () => {
     setError(null);
@@ -38,7 +57,7 @@ export function CoachAudioPlayer({
         const res = await fetch("/api/coach-audio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: summaryText }),
+          body: JSON.stringify({ text: summaryText, languageCode }),
         });
         const data = await res.json();
         if (!res.ok || !data.audioBase64) {
@@ -72,9 +91,12 @@ export function CoachAudioPlayer({
   return (
     <div className="paper-card-kraft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="space-y-1 min-w-0">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#3D5A80]">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D5A80]">
           <Volume2 className="h-4 w-4 shrink-0" />
-          Bulbul TTS Coach Tip (15s)
+          <span>Bulbul TTS Coach Tip (15s)</span>
+          <span className="rounded border border-[#3D5A80]/40 bg-white/70 px-1.5 py-0.5 text-[10px] font-mono-num text-[#3D5A80]">
+            {LANGUAGE_LABEL[languageCode]}
+          </span>
         </div>
         <p className="text-sm text-[#1E1B18] leading-relaxed break-words">
           {summaryText}

@@ -32,6 +32,10 @@ export interface TopicItem {
   expectedKeyPoints: string[];
   outlinePoints?: string[];
   studyBrief?: StudyBrief;
+  language?: SpeechLanguage;
+  sourceDocumentName?: string;
+  sourceDocumentPages?: number;
+  translationSource?: "mayura:v1";
 }
 
 export type ScreenMode = "mobile" | "laptop";
@@ -184,6 +188,10 @@ export interface AnalysisScorecard {
   topicTitle: string;
   template: RecordingTemplateId;
   screenMode?: ScreenMode;
+  languageCode?: SpeechLanguage;
+  detectedLanguage?: string;
+  detectedLanguageConfidence?: number;
+  prismSource?: "sarvam-prism" | "sarvam-105b";
   isDemo?: boolean;
   transcript: string;
   acoustic: AcousticMetrics;

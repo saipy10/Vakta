@@ -3,17 +3,27 @@ import {
   computeTranscriptMetrics,
   getToastmastersBand,
 } from "@/lib/audio-metrics";
-import { extractJsonBlock, getSarvamClient } from "@/lib/sarvam";
+import {
+  extractJsonBlock,
+  getSarvamClient,
+  mapPrismScoreToHundred,
+  normalizeAudioContentType,
+  normalizeSpeechLanguage,
+} from "@/lib/sarvam";
 import {
   AcousticMetrics,
   AnalysisScorecard,
   ClosingAnalysis,
+  ClosingType,
   DomainId,
   HookAnalysis,
+  HookType,
   RecordingTemplateId,
   RhetoricMetrics,
   ScreenMode,
+  SpeechLanguage,
   StructureAnalysis,
+  StructureFramework,
   ThroughlineAnalysis,
   TopicEvaluation,
 } from "@/lib/types";
@@ -68,6 +78,9 @@ export async function POST(req: NextRequest) {
     const template = String(formData.get("template") || "pip") as RecordingTemplateId;
     const screenModeRaw = String(formData.get("screenMode") || "mobile");
     const screenMode: ScreenMode = screenModeRaw === "laptop" ? "laptop" : "mobile";
+    const languageCode: SpeechLanguage = normalizeSpeechLanguage(
+      String(formData.get("languageCode") || "en-IN")
+    );
     const expectedKeyPointsRaw = String(formData.get("expectedKeyPoints") || "[]");
     const acousticRaw = String(formData.get("acoustic") || "{}");
 
@@ -87,6 +100,8 @@ export async function POST(req: NextRequest) {
 
     // Step 1: Saaras STT
     let transcript = "";
+    let detectedLanguage: string | undefined;
+    let detectedLanguageConfidence: number | undefined;
     if (audioFile && audioFile.size > 0) {
       const arrayBuf = await audioFile.arrayBuffer();
       const buffer = Buffer.from(arrayBuf);
@@ -94,13 +109,18 @@ export async function POST(req: NextRequest) {
         file: {
           data: buffer,
           filename: audioFile.name || "recording.webm",
-          contentType: audioFile.type || "audio/webm",
+          contentType: normalizeAudioContentType(audioFile.type),
         },
         model: "saaras:v4",
         mode: "verbatim",
         language_code: "unknown",
       });
       transcript = sttRes.transcript?.trim() || "";
+      detectedLanguage = sttRes.language_code ?? undefined;
+      detectedLanguageConfidence =
+        typeof sttRes.language_probability === "number"
+          ? sttRes.language_probability
+          : undefined;
     }
 
     const hasClearSpeech = transcript.length > 0;
@@ -371,6 +391,170 @@ Return ONLY valid JSON matching this exact schema:
         }
       : undefined;
 
+    const rubricLabels = [
+      "Poor: unclear, off-topic, or severely lacking",
+      "Developing: major gaps and weak execution",
+      "Competent: solid baseline with noticeable flaws",
+      "Strong: clear, well-executed, and substantive",
+      "Exemplary: crisp, engaging, and highly effective",
+    ];
+
+    // Step 3: Sarvam Prism calibrated scoring & classification
+    let prismSource: "sarvam-prism" | "sarvam-105b" = "sarvam-105b";
+    if (hasClearSpeech && wordCount >= 10) {
+      try {
+        const prismState = {
+          topicTitle,
+          domain,
+          expectedKeyPoints,
+          acoustic: {
+            durationSeconds: acoustic.durationSeconds,
+            wpm: acoustic.wpm,
+            pauseRatio: Number(acoustic.pauseRatio.toFixed(2)),
+            pitchModulation: acoustic.pitchModulation,
+            fillerRatePerMin: acoustic.fillerRatePerMin ?? 0,
+          },
+          transcript,
+        };
+
+        const prismRes = await client.decisions.create({
+          model: "sarvam-prism",
+          state: prismState,
+          questions: {
+            onTopic: {
+              type: "noul",
+              instructions:
+                "Is the speaker genuinely on-topic with meaningful substance rather than vague buzzwords or off-topic remarks?",
+            },
+            hookType: {
+              type: "choice",
+              instructions: "Which opening hook type best describes the first 15-30 seconds of the transcript?",
+              criteria: {
+                "curiosity-gap": "Opens with an intriguing gap or puzzle to pull the listener in",
+                statistic: "Opens with a concrete number, metric, or data point",
+                story: "Opens with a brief anecdote, scenario, or narrative",
+                question: "Opens with a rhetorical or direct question",
+                "bold-claim": "Opens with a strong assertion or counterintuitive statement",
+                "what-if": "Opens with a hypothetical scenario",
+                "throat-clearing": "Starts with filler like 'Today I am going to talk about...'",
+                none: "No discernible opening hook",
+              },
+            },
+            wastedOpening: {
+              type: "noul",
+              instructions:
+                "Does the opening sentence waste time with throat-clearing filler before reaching the point?",
+            },
+            closingType: {
+              type: "choice",
+              instructions: "How does the speaker end the talk?",
+              criteria: {
+                callback: "Circles back to the opening hook or central theme",
+                "call-to-action": "Ends with a clear next step or challenge to the listener",
+                "quotable-line": "Ends on a crisp, memorable takeaway line",
+                summary: "Recaps the main points cleanly",
+                "trail-off": "Gradually loses steam without a deliberate ending",
+                abrupt: "Stops suddenly mid-thought or right after a detail",
+              },
+            },
+            framework: {
+              type: "choice",
+              instructions: "Which speaking structure framework best fits the transcript?",
+              criteria: {
+                PREP: "Point, Reason, Example, Point",
+                "Pyramid / BLUF": "Bottom line up front, then supporting points",
+                "Rule of Three": "Three distinct parallel points or pillars",
+                "What–So What–Now What": "Fact/context, why it matters, and next step",
+                Sparkline: "Alternates contrast between current reality and desired future",
+                Unstructured: "No clear organizational framework",
+              },
+            },
+            rubricClarity: {
+              type: "score",
+              instructions: "Rate the clarity of wording, conciseness, and ease of understanding.",
+              criteria: rubricLabels,
+            },
+            rubricStructure: {
+              type: "score",
+              instructions: "Rate the narrative structure, opening hook, transitions, and closing.",
+              criteria: rubricLabels,
+            },
+            rubricTopicDepth: {
+              type: "score",
+              instructions: "Rate the conceptual depth, accuracy, and coverage of expectedKeyPoints.",
+              criteria: rubricLabels,
+            },
+            rubricDelivery: {
+              type: "score",
+              instructions: "Rate overall delivery readiness combining acoustic metrics and low filler rate.",
+              criteria: rubricLabels,
+            },
+          },
+        });
+
+        const answers = prismRes.answers;
+        const hookChoice = answers.hookType;
+        if (hookChoice?.type === "choice" && evalData.hookAnalysis) {
+          evalData.hookAnalysis.type = hookChoice.choice as HookType;
+        }
+        const wasted = answers.wastedOpening;
+        if (wasted?.type === "noul" && evalData.hookAnalysis) {
+          evalData.hookAnalysis.wastedOpeningWords = wasted.noul >= 0.5;
+        }
+        const closingChoice = answers.closingType;
+        if (closingChoice?.type === "choice" && evalData.closingAnalysis) {
+          evalData.closingAnalysis.type = closingChoice.choice as ClosingType;
+        }
+        const fwChoice = answers.framework;
+        if (fwChoice?.type === "choice" && structureAnalysis) {
+          structureAnalysis.frameworkDetected = fwChoice.choice as StructureFramework;
+        }
+        const onTopicAns = answers.onTopic;
+        if (onTopicAns?.type === "noul" && evalData.topicEvaluation) {
+          if (onTopicAns.noul < 0.35 && !evalData.topicEvaluation.offTopicOrBuzzwordWarning) {
+            evalData.topicEvaluation.offTopicOrBuzzwordWarning = `Sarvam Prism flagged low on-topic confidence (${Math.round(onTopicAns.noul * 100)}%). Add concrete explanations tied directly to the prompt.`;
+          }
+        }
+
+        const dimensionMap: { key: string; dimension: string }[] = [
+          { key: "rubricClarity", dimension: "Clarity" },
+          { key: "rubricStructure", dimension: "Structure" },
+          { key: "rubricTopicDepth", dimension: "Topic Depth" },
+          { key: "rubricDelivery", dimension: "Delivery" },
+        ];
+
+        const existingByDim = new Map(
+          (evalData.prismRubric || []).map((r) => [r.dimension.toLowerCase(), r])
+        );
+
+        const calibratedRubric = dimensionMap.map(({ key, dimension }) => {
+          const ans = answers[key];
+          const existing = existingByDim.get(dimension.toLowerCase());
+          if (ans?.type === "score") {
+            return {
+              dimension,
+              score: mapPrismScoreToHundred(ans.score, rubricLabels.length - 1),
+              confidence: Number(ans.confidence.toFixed(2)),
+              rationale: existing?.rationale || `Calibrated by Sarvam Prism (${dimension}).`,
+            };
+          }
+          return (
+            existing ?? {
+              dimension,
+              score: 50,
+              confidence: 0.5,
+              rationale: `Evaluated for ${dimension}.`,
+            }
+          );
+        });
+
+        evalData.prismRubric = calibratedRubric;
+        prismSource = "sarvam-prism";
+      } catch (prismErr) {
+        console.warn("[/api/analyze] Sarvam Prism calibration skipped:", prismErr);
+      }
+    }
+
     const scorecard: AnalysisScorecard = {
       id: `take-${Date.now()}`,
       createdAt: new Date().toISOString(),
@@ -378,6 +562,10 @@ Return ONLY valid JSON matching this exact schema:
       topicTitle,
       template,
       screenMode,
+      languageCode,
+      detectedLanguage,
+      detectedLanguageConfidence,
+      prismSource,
       transcript,
       acoustic,
       scores: evalData.scores,

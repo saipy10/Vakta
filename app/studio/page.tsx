@@ -382,6 +382,7 @@ export default function StudioPage() {
     const videoBlob = new Blob(chunksRef.current, { type: "video/webm" });
 
     try {
+      const prefs = loadPrefs();
       const formData = new FormData();
       formData.append("audio", videoBlob, "vakta-recording.webm");
       formData.append("topicTitle", topic.title);
@@ -389,6 +390,7 @@ export default function StudioPage() {
       formData.append("domain", topic.domain);
       formData.append("template", template);
       formData.append("screenMode", screenMode);
+      formData.append("languageCode", topic.language ?? prefs.preferredLanguage ?? "en-IN");
       formData.append(
         "expectedKeyPoints",
         JSON.stringify(topic.expectedKeyPoints)
@@ -575,7 +577,7 @@ export default function StudioPage() {
                 <div className="absolute inset-0 bg-[#FAF6F0]/92 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 px-6 text-center">
                   <Loader2 className="h-10 w-10 animate-spin text-[#D95D39]" />
                   <div className="font-display text-xl font-bold text-[#1E1B18]">
-                    Analyzing with Saaras + Sarvam 105B...
+                    Analyzing with Saaras, 105B &amp; Prism...
                   </div>
                   <p className="text-sm text-[#575049] flex items-center gap-1.5">
                     <Sparkles className="h-4 w-4 text-[#E09F3E]" />
