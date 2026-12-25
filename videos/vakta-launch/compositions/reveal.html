@@ -1,0 +1,239 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #1E1B18;
+    }
+    .rev-bg {
+      position: absolute;
+      inset: 0;
+      background-color: #FAF6F0;
+    }
+    .rev-header-bar {
+      position: absolute;
+      top: 46px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+    }
+    .rev-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: #1E1B18;
+      letter-spacing: -0.02em;
+    }
+    .rev-kicker span {
+      color: #D95D39;
+    }
+    .rev-badge {
+      background: #FFFFFF;
+      border: 2px solid #D95D39;
+      box-shadow: 4px 4px 0px #E2D7C5;
+      color: #D95D39;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .rev-browser-wrap {
+      position: absolute;
+      top: 130px;
+      left: 96px;
+      right: 96px;
+      bottom: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rev-browser {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      border: 3px solid #1E1B18;
+      box-shadow: 12px 12px 0px #1E1B18;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .rev-chrome {
+      height: 48px;
+      background: #F1E9DC;
+      border-bottom: 2.5px solid #1E1B18;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .rev-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid #1E1B18;
+    }
+    .rev-url {
+      margin-left: 16px;
+      background: #FFFFFF;
+      border: 1.5px solid #1E1B18;
+      border-radius: 8px;
+      padding: 4px 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: #575049;
+    }
+    .rev-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #FAF6F0;
+    }
+    .rev-shot {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .rev-click-ripple {
+      position: absolute;
+      left: 41.2%;
+      top: 63.5%;
+      width: 120px;
+      height: 120px;
+      margin-left: -60px;
+      margin-top: -60px;
+      border-radius: 50%;
+      border: 4px solid #D95D39;
+      pointer-events: none;
+    }
+    .rev-cursor {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      left: 0;
+      top: 0;
+      z-index: 15;
+      pointer-events: none;
+      filter: drop-shadow(3px 4px 0px rgba(30,27,24,0.45));
+    }
+    .rev-intro-curtain {
+      position: absolute;
+      inset: 0;
+      background: #D95D39;
+      transform-origin: left center;
+      z-index: 25;
+    }
+    .rev-exit-flash {
+      position: absolute;
+      inset: 0;
+      background: #F1E9DC;
+      z-index: 24;
+    }
+  </style>
+
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="rev-bg" class="clip rev-bg" data-start="0" data-duration="4.0" data-track-index="0"></div>
+
+    <div id="rev-header" class="clip rev-header-bar" data-start="0" data-duration="4.0" data-track-index="1">
+      <div class="rev-kicker" id="rev-title">Meet <span>Vakta</span>.</div>
+      <div class="rev-badge" id="rev-badge">Powered by Sarvam 105B · Saaras · Bulbul</div>
+    </div>
+
+    <div id="rev-stage" class="clip rev-browser-wrap" data-start="0" data-duration="4.0" data-track-index="2">
+      <div class="rev-browser" id="rev-browser">
+        <div class="rev-chrome">
+          <div class="rev-dot" style="background:#D95D39;"></div>
+          <div class="rev-dot" style="background:#E09F3E;"></div>
+          <div class="rev-dot" style="background:#3A7D5C;"></div>
+          <div class="rev-url">vakta.app</div>
+        </div>
+        <div class="rev-viewport">
+          <img class="rev-shot" id="rev-shot" src="assets/screenshots/home.webp" alt="Vakta Home" />
+          <div class="rev-click-ripple" id="rev-ripple"></div>
+          <svg class="rev-cursor" id="rev-cursor" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 3L29 17.5L18.5 20.5L14 31L6 3Z" fill="#1E1B18" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="rev-curtain-clip" class="clip" data-start="0" data-duration="0.45" data-track-index="3" data-layout-allow-overflow>
+      <div class="rev-intro-curtain" id="rev-curtain"></div>
+    </div>
+
+    <div id="rev-exit-clip" class="clip" data-start="3.55" data-duration="0.45" data-track-index="4">
+      <div class="rev-exit-flash" id="rev-exit"></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Incoming terracotta paper curtain clears smoothly
+    tl.fromTo("#rev-curtain",
+      { scaleX: 1 },
+      { scaleX: 0, duration: 0.4, ease: "power3.out" },
+      0
+    );
+
+    tl.fromTo("#rev-title",
+      { opacity: 0, x: -24 },
+      { opacity: 1, x: 0, duration: 0.42, ease: "power4.out" },
+      0.15
+    );
+    tl.fromTo("#rev-badge",
+      { opacity: 0, scale: 0.88 },
+      { opacity: 1, scale: 1, duration: 0.42, ease: "back.out(1.4)" },
+      0.28
+    );
+
+    // Real home.webp browser card lands solidly
+    tl.fromTo("#rev-browser",
+      { opacity: 0.85, scale: 0.94, y: 26 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "expo.out" },
+      0.12
+    );
+
+    // Cursor sweeps in from bottom-right to the real "Start ->" button (~41.2%, 63.5%)
+    tl.fromTo("#rev-cursor",
+      { x: 1380, y: 760, opacity: 0 },
+      { x: 700, y: 525, opacity: 1, duration: 0.85, ease: "power2.inOut" },
+      1.35
+    );
+
+    // Tactile click press + ripple
+    tl.to("#rev-cursor", { scale: 0.82, duration: 0.12, ease: "power2.in" }, 2.35);
+    tl.to("#rev-cursor", { scale: 1, duration: 0.16, ease: "back.out(1.8)" }, 2.47);
+    tl.fromTo("#rev-ripple",
+      { scale: 0.25, opacity: 0.95 },
+      { scale: 1.9, opacity: 0, duration: 0.55, ease: "power3.out" },
+      2.38
+    );
+
+    // Zoom into the clicked Start button to enter Topic Capsules
+    tl.to("#rev-browser",
+      { scale: 1.55, x: 120, y: -90, duration: 0.65, ease: "power3.in" },
+      2.95
+    );
+    tl.fromTo("#rev-exit",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.32, ease: "power2.in" },
+      3.6
+    );
+
+    window.__timelines["reveal"] = tl;
+  </script>
+</template>

@@ -4,33 +4,43 @@
 
 ---
 
+## Demo Launch Video
+
+<video src="public/demo/vakta-launch.mp4" controls width="100%" poster="public/screenshots/home.webp">
+  Your browser does not support inline video playback.
+</video>
+
+> If the inline player doesn't render in your Markdown viewer, [download or watch `public/demo/vakta-launch.mp4`](public/demo/vakta-launch.mp4).
+
+---
+
 ## Screenshots
 
 <table>
   <tr>
     <td align="center" width="50%">
       <strong>Home &amp; 3-Step Workflow</strong><br />
-      <img src="public/screenshots/home.png" alt="Vakta Home" width="100%" />
+      <img src="public/screenshots/home.webp" alt="Vakta Home" width="100%" />
     </td>
     <td align="center" width="50%">
       <strong>Topic Capsules &amp; Language Selection</strong><br />
-      <img src="public/screenshots/topics.png" alt="Vakta Topics" width="100%" />
+      <img src="public/screenshots/topics.webp" alt="Vakta Topics" width="100%" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <strong>Snap Studio (Recording &amp; Templates)</strong><br />
-      <img src="public/screenshots/studio.png" alt="Vakta Studio" width="100%" />
+      <img src="public/screenshots/studio.webp" alt="Vakta Studio" width="100%" />
     </td>
     <td align="center" width="50%">
       <strong>AI Scorecard &amp; Bulbul Coach</strong><br />
-      <img src="public/screenshots/report.png" alt="Vakta Scorecard Report" width="100%" />
+      <img src="public/screenshots/report.webp" alt="Vakta Scorecard Report" width="100%" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <strong>Speaking Progress &amp; History</strong><br />
-      <img src="public/screenshots/history.png" alt="Vakta History" width="100%" />
+      <img src="public/screenshots/history.webp" alt="Vakta History" width="100%" />
     </td>
     <td align="center" width="50%">
       <em>Practice daily across English, Hindi, and Marathi with local streak &amp; take history tracking.</em>
@@ -120,8 +130,9 @@ vakta/
 │   ├── topics.ts                  # Domain definitions & demo scorecard
 │   └── types.ts                   # Shared TypeScript interfaces
 └── public/
+    ├── demo/                      # Launch demo video (vakta-launch.mp4)
     ├── frames/                    # 20 SVG recording frame overlays
-    └── screenshots/               # App screenshots
+    └── screenshots/               # App screenshots (WebP)
 ```
 
 ---

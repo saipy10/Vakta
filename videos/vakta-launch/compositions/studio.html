@@ -1,0 +1,350 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #FAF6F0;
+    }
+    .stu-bg {
+      position: absolute;
+      inset: 0;
+      background-color: #1E1B18;
+      background-image:
+        linear-gradient(to right, rgba(250, 246, 240, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 246, 240, 0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    .stu-header {
+      position: absolute;
+      top: 52px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .stu-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #3D5A80;
+      color: #FAF6F0;
+      border: 2.5px solid #FAF6F0;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .stu-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 62px;
+      font-weight: 700;
+      color: #FAF6F0;
+      letter-spacing: -0.02em;
+      margin: 16px 0 0 0;
+    }
+    .stu-templates-badge {
+      background: #E09F3E;
+      color: #1E1B18;
+      border: 2.5px solid #FAF6F0;
+      border-radius: 14px;
+      padding: 14px 26px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .stu-grid {
+      position: absolute;
+      top: 225px;
+      left: 96px;
+      right: 96px;
+      bottom: 74px;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .stu-shot-wrap {
+      background: #FAF6F0;
+      border: 3px solid #FAF6F0;
+      box-shadow: 10px 10px 0px #D95D39;
+      border-radius: 18px;
+      overflow: hidden;
+      height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stu-shot-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: top center;
+      display: block;
+    }
+    .stu-live-panel {
+      background: #2A2521;
+      border: 3px solid #FAF6F0;
+      box-shadow: 10px 10px 0px #3A7D5C;
+      border-radius: 24px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .stu-rec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px dashed rgba(250,246,240,0.22);
+      padding-bottom: 18px;
+    }
+    .stu-rec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #FAF6F0;
+    }
+    .stu-rec-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #D95D39;
+    }
+    .stu-mode-chip {
+      background: #1E1B18;
+      border: 1.5px solid #E09F3E;
+      color: #E09F3E;
+      border-radius: 10px;
+      padding: 6px 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .stu-wave {
+      height: 92px;
+      background: #1E1B18;
+      border: 2px solid rgba(250,246,240,0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 8px;
+    }
+    .stu-wbar {
+      width: 10px;
+      border-radius: 6px;
+      background: #E09F3E;
+      transform-origin: center center;
+    }
+    .stu-cue-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #D8CBB8;
+    }
+    .stu-cues {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stu-cue {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #1E1B18;
+      border: 2px solid rgba(250,246,240,0.18);
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 24px;
+      font-weight: 600;
+      color: #FAF6F0;
+    }
+    .stu-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #3A7D5C;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .stu-tpl-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .stu-tpl {
+      background: #FAF6F0;
+      color: #1E1B18;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .stu-shutter {
+      position: absolute;
+      inset: 0;
+      background: #FAF6F0;
+      z-index: 25;
+    }
+  </style>
+
+  <div id="root" data-composition-id="studio" data-width="1920" data-height="1080">
+    <div id="stu-bg" class="clip stu-bg" data-start="0" data-duration="5.0" data-track-index="0"></div>
+
+    <div id="stu-head" class="clip stu-header" data-start="0" data-duration="5.0" data-track-index="1">
+      <div>
+        <div class="stu-pill" id="stu-pill">Step 2 · Snap Studio</div>
+        <h1 class="stu-title" id="stu-title">Record with live cues &amp; templates.</h1>
+      </div>
+      <div class="stu-templates-badge" id="stu-tbadge">20+ Visual Templates</div>
+    </div>
+
+    <div id="stu-body" class="clip stu-grid" data-start="0" data-duration="5.0" data-track-index="2">
+      <div class="stu-shot-wrap" id="stu-shot">
+        <img src="assets/screenshots/studio.webp" alt="Vakta Snap Studio" />
+      </div>
+
+      <div class="stu-live-panel" id="stu-panel">
+        <div class="stu-rec-row">
+          <div class="stu-rec-chip">
+            <div class="stu-rec-dot" id="stu-rdot"></div>
+            <span id="stu-timer">REC · 00:58 / 03:00</span>
+          </div>
+          <div class="stu-mode-chip">Mobile · Laptop</div>
+        </div>
+
+        <div class="stu-wave">
+          <div class="stu-wbar" id="sw-1" style="height:26px;"></div>
+          <div class="stu-wbar" id="sw-2" style="height:52px; background:#D95D39;"></div>
+          <div class="stu-wbar" id="sw-3" style="height:70px; background:#D95D39;"></div>
+          <div class="stu-wbar" id="sw-4" style="height:40px;"></div>
+          <div class="stu-wbar" id="sw-5" style="height:64px; background:#3A7D5C;"></div>
+          <div class="stu-wbar" id="sw-6" style="height:74px; background:#3A7D5C;"></div>
+          <div class="stu-wbar" id="sw-7" style="height:44px;"></div>
+          <div class="stu-wbar" id="sw-8" style="height:60px; background:#E09F3E;"></div>
+          <div class="stu-wbar" id="sw-9" style="height:30px;"></div>
+          <div class="stu-wbar" id="sw-10" style="height:58px; background:#D95D39;"></div>
+          <div class="stu-wbar" id="sw-11" style="height:72px; background:#3A7D5C;"></div>
+          <div class="stu-wbar" id="sw-12" style="height:38px;"></div>
+          <div class="stu-wbar" id="sw-13" style="height:66px; background:#E09F3E;"></div>
+          <div class="stu-wbar" id="sw-14" style="height:46px;"></div>
+          <div class="stu-wbar" id="sw-15" style="height:54px; background:#D95D39;"></div>
+          <div class="stu-wbar" id="sw-16" style="height:28px;"></div>
+          <div class="stu-wbar" id="sw-17" style="height:62px; background:#3A7D5C;"></div>
+          <div class="stu-wbar" id="sw-18" style="height:36px;"></div>
+        </div>
+
+        <div class="stu-cue-label">Live 3-Word Outline Cues</div>
+        <div class="stu-cues">
+          <div class="stu-cue" id="cue-1"><div class="stu-check">✓</div><span>Preventing abuse &amp; DDoS</span></div>
+          <div class="stu-cue" id="cue-2"><div class="stu-check">✓</div><span>Token Bucket bursts</span></div>
+          <div class="stu-cue" id="cue-3"><div class="stu-check">✓</div><span>Sliding Window accuracy</span></div>
+          <div class="stu-cue" id="cue-4"><div class="stu-check">✓</div><span>Redis atomic counters · HTTP 429</span></div>
+        </div>
+
+        <div class="stu-tpl-strip" id="stu-tpls">
+          <div class="stu-tpl">PiP</div>
+          <div class="stu-tpl">Blueprint</div>
+          <div class="stu-tpl">Terminal</div>
+          <div class="stu-tpl">Editorial</div>
+          <div class="stu-tpl">Orbit</div>
+          <div class="stu-tpl">Polaroid</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="stu-shutter-clip" class="clip" data-start="4.68" data-duration="0.32" data-track-index="3">
+      <div class="stu-shutter" id="stu-shutter"></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#stu-pill",
+      { opacity: 0, x: -20 },
+      { opacity: 1, x: 0, duration: 0.35, ease: "power4.out" },
+      0.08
+    );
+    tl.fromTo("#stu-title",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" },
+      0.16
+    );
+    tl.fromTo("#stu-tbadge",
+      { opacity: 0, scale: 0.85 },
+      { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.6)" },
+      0.28
+    );
+    tl.fromTo("#stu-shot",
+      { opacity: 0, y: 40 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" },
+      0.2
+    );
+    tl.fromTo("#stu-panel",
+      { opacity: 0, x: 60 },
+      { opacity: 1, x: 0, duration: 0.58, ease: "expo.out" },
+      0.32
+    );
+
+    // Cue check-offs staged evenly while speaking
+    ["#cue-1", "#cue-2", "#cue-3", "#cue-4"].forEach((id, idx) => {
+      tl.fromTo(id,
+        { opacity: 0, x: 24 },
+        { opacity: 1, x: 0, duration: 0.36, ease: "power4.out" },
+        0.75 + idx * 0.52
+      );
+    });
+
+    tl.fromTo("#stu-tpls",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      2.15
+    );
+
+    // Deterministic live audio waveform
+    for (let i = 1; i <= 18; i++) {
+      const id = "#sw-" + i;
+      const a = 0.35 + ((i * 11) % 9) * 0.08;
+      const b = 0.4 + ((i * 5) % 8) * 0.09;
+      tl.fromTo(id, { scaleY: 0.3 }, { scaleY: a, duration: 0.35, ease: "power2.inOut" }, 0.4 + (i % 6) * 0.04);
+      tl.to(id, { scaleY: 1.0, duration: 0.4, ease: "power2.inOut" }, 1.1 + (i % 5) * 0.05);
+      tl.to(id, { scaleY: b, duration: 0.45, ease: "power2.inOut" }, 1.9 + (i % 6) * 0.04);
+      tl.to(id, { scaleY: 0.95, duration: 0.45, ease: "power2.inOut" }, 2.75 + (i % 5) * 0.04);
+      tl.to(id, { scaleY: 0.5, duration: 0.45, ease: "power2.inOut" }, 3.5 + (i % 4) * 0.05);
+    }
+
+    // Rec dot blinks
+    tl.to("#stu-rdot", { opacity: 0.35, duration: 0.35, ease: "power2.inOut" }, 0.8);
+    tl.to("#stu-rdot", { opacity: 1, duration: 0.35, ease: "power2.inOut" }, 1.15);
+    tl.to("#stu-rdot", { opacity: 0.35, duration: 0.35, ease: "power2.inOut" }, 2.0);
+    tl.to("#stu-rdot", { opacity: 1, duration: 0.35, ease: "power2.inOut" }, 2.35);
+
+    // Camera shutter flash out to Scorecard payoff
+    tl.fromTo("#stu-shutter",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.25, ease: "power3.in" },
+      4.68
+    );
+
+    window.__timelines["studio"] = tl;
+  </script>
+</template>

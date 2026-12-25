@@ -1,0 +1,302 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #1E1B18;
+    }
+    .hook-bg {
+      position: absolute;
+      inset: 0;
+      background-color: #FAF6F0;
+      background-image:
+        linear-gradient(to right, rgba(30, 27, 24, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 27, 24, 0.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .hook-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: #D95D39;
+    }
+    .hook-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 130px;
+    }
+    .hook-top-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+    .hook-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #F1E9DC;
+      border: 2.5px solid #1E1B18;
+      box-shadow: 5px 5px 0px #1E1B18;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #1E1B18;
+    }
+    .hook-rec-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #D95D39;
+    }
+    .hook-target-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 2.5px solid #1E1B18;
+      box-shadow: 5px 5px 0px #E2D7C5;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      color: #575049;
+    }
+    .hook-line-1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 112px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: #1E1B18;
+      margin: 0 0 12px 0;
+    }
+    .hook-line-2-wrap {
+      display: inline-block;
+      position: relative;
+      align-self: flex-start;
+    }
+    .hook-line-2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 112px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: #D95D39;
+      margin: 0;
+    }
+    .hook-underline {
+      height: 8px;
+      background: #1E1B18;
+      border-radius: 4px;
+      margin-top: 12px;
+      transform-origin: left center;
+    }
+    .hook-sub {
+      margin-top: 44px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #575049;
+      max-width: 980px;
+      line-height: 1.4;
+    }
+    .hook-card-deco {
+      position: absolute;
+      right: 110px;
+      top: 50%;
+      width: 390px;
+      background: #FFFFFF;
+      border: 2.5px solid #1E1B18;
+      box-shadow: 10px 10px 0px #1E1B18;
+      border-radius: 22px;
+      padding: 34px;
+      margin-top: -210px;
+    }
+    .hook-card-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #3D5A80;
+      margin-bottom: 18px;
+    }
+    .hook-prompt {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #1E1B18;
+      margin: 0 0 26px 0;
+    }
+    .hook-wave-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      padding: 0 12px;
+      background: #F1E9DC;
+      border: 2px solid #1E1B18;
+      border-radius: 14px;
+      gap: 6px;
+    }
+    .hook-bar {
+      width: 9px;
+      border-radius: 6px;
+      background: #1E1B18;
+      transform-origin: center center;
+    }
+    .hook-card-foot {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      font-weight: 700;
+      color: #575049;
+    }
+    .hook-wipe {
+      position: absolute;
+      inset: 0;
+      background: #D95D39;
+      transform-origin: right center;
+      z-index: 20;
+    }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-bg" class="clip hook-bg" data-start="0" data-duration="3.5" data-track-index="0">
+      <div class="hook-accent-bar"></div>
+    </div>
+
+    <div id="hook-content" class="clip hook-stage" data-start="0" data-duration="3.5" data-track-index="1">
+      <div class="hook-top-row" id="hook-pills">
+        <div class="hook-pill">
+          <div class="hook-rec-dot" id="hook-dot"></div>
+          <span>03:00 SPEAK</span>
+        </div>
+        <div class="hook-target-pill">Sarvam AI Coach</div>
+      </div>
+
+      <h1 class="hook-line-1" id="hook-l1">You know the answer.</h1>
+
+      <div class="hook-line-2-wrap">
+        <h2 class="hook-line-2" id="hook-l2">Can you explain it?</h2>
+        <div class="hook-underline" id="hook-ul"></div>
+      </div>
+
+      <p class="hook-sub" id="hook-sub">
+        Practice out loud for 3 minutes. Get instant coaching on voice, framing, and clarity.
+      </p>
+    </div>
+
+    <div id="hook-card-clip" class="clip" data-start="0" data-duration="3.5" data-track-index="2">
+      <div class="hook-card-deco" id="hook-card">
+        <div class="hook-card-label">Live Prompt</div>
+        <p class="hook-prompt">Explain API rate limiting in 3 minutes.</p>
+        <div class="hook-wave-row">
+          <div class="hook-bar" id="hb-1" style="height: 18px;"></div>
+          <div class="hook-bar" id="hb-2" style="height: 36px; background: #D95D39;"></div>
+          <div class="hook-bar" id="hb-3" style="height: 50px; background: #D95D39;"></div>
+          <div class="hook-bar" id="hb-4" style="height: 28px;"></div>
+          <div class="hook-bar" id="hb-5" style="height: 44px; background: #3A7D5C;"></div>
+          <div class="hook-bar" id="hb-6" style="height: 54px; background: #3A7D5C;"></div>
+          <div class="hook-bar" id="hb-7" style="height: 32px;"></div>
+          <div class="hook-bar" id="hb-8" style="height: 46px; background: #E09F3E;"></div>
+          <div class="hook-bar" id="hb-9" style="height: 22px;"></div>
+          <div class="hook-bar" id="hb-10" style="height: 38px;"></div>
+          <div class="hook-bar" id="hb-11" style="height: 52px; background: #D95D39;"></div>
+          <div class="hook-bar" id="hb-12" style="height: 24px;"></div>
+        </div>
+        <div class="hook-card-foot">
+          <span>en · hi · mr</span>
+          <span style="color:#D95D39;">● READY</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="hook-wipe-clip" class="clip" data-start="3.1" data-duration="0.4" data-track-index="3" data-layout-allow-overflow>
+      <div class="hook-wipe" id="hook-wipe"></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 is already strong & readable (never blank)
+    tl.fromTo("#hook-pills",
+      { opacity: 0.9, y: -12 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" },
+      0
+    );
+    tl.fromTo("#hook-l1",
+      { opacity: 1, y: 0 },
+      { opacity: 1, y: 0, duration: 0.1 },
+      0
+    );
+    tl.fromTo("#hook-card",
+      { opacity: 0, x: 70, rotation: 3 },
+      { opacity: 1, x: 0, rotation: -1.5, duration: 0.55, ease: "back.out(1.3)" },
+      0.15
+    );
+    tl.fromTo("#hook-l2",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.48, ease: "power4.out" },
+      0.45
+    );
+    tl.fromTo("#hook-ul",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.45, ease: "expo.out" },
+      0.72
+    );
+    tl.fromTo("#hook-sub",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" },
+      0.95
+    );
+
+    // Subtle deterministic waveform bar motion (3 beats)
+    const barIds = ["#hb-1","#hb-2","#hb-3","#hb-4","#hb-5","#hb-6","#hb-7","#hb-8","#hb-9","#hb-10","#hb-11","#hb-12"];
+    barIds.forEach((id, i) => {
+      const targetScale = 0.45 + ((i * 7) % 10) * 0.08;
+      tl.fromTo(id,
+        { scaleY: 0.35 },
+        { scaleY: 1.0, duration: 0.38, ease: "power2.inOut" },
+        0.3 + i * 0.04
+      );
+      tl.to(id,
+        { scaleY: targetScale, duration: 0.45, ease: "power2.inOut" },
+        0.9 + i * 0.03
+      );
+      tl.to(id,
+        { scaleY: 0.95, duration: 0.45, ease: "power2.inOut" },
+        1.6 + i * 0.03
+      );
+    });
+
+    // Crisp dot pulse (finite, seek-safe)
+    tl.to("#hook-dot", { scale: 1.35, opacity: 0.65, duration: 0.4, ease: "power2.inOut" }, 0.6);
+    tl.to("#hook-dot", { scale: 1, opacity: 1, duration: 0.4, ease: "power2.inOut" }, 1.0);
+    tl.to("#hook-dot", { scale: 1.35, opacity: 0.65, duration: 0.4, ease: "power2.inOut" }, 1.6);
+    tl.to("#hook-dot", { scale: 1, opacity: 1, duration: 0.4, ease: "power2.inOut" }, 2.0);
+
+    // Clean exit wipe into Scene 2
+    tl.fromTo("#hook-wipe",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.36, ease: "power3.in" },
+      3.1
+    );
+
+    window.__timelines["hook"] = tl;
+  </script>
+</template>
