@@ -136,4 +136,6 @@ export const API_LIMITS = {
   dictate: { route: "dictate", limit: 20, windowMs: 60_000 },
   coachAudio: { route: "coach-audio", limit: 20, windowMs: 60_000 },
   translate: { route: "translate", limit: 30, windowMs: 60_000 },
+  characterScript: { route: "character-script", limit: 20, windowMs: 60_000 },
+  characterFeedback: { route: "character-feedback", limit: 12, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitConfig>;

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Flame, History, Sparkles } from "lucide-react";
 import { clsx } from "clsx";
 import { calculateStreakDays, loadScorecards } from "@/lib/storage";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SteppedProgress } from "./SteppedProgress";
 
 interface TopNavProps {
@@ -22,7 +23,7 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 border-b-[1.5px] border-[#1E1B18] bg-[#FAF6F0]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-header)] backdrop-blur-sm transition-colors duration-300">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3 py-2.5 sm:px-6 sm:py-3">
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
           <img
@@ -30,13 +31,13 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
             alt="Vakta"
             width={36}
             height={36}
-            className="h-8 w-8 sm:h-9 sm:w-9 rounded-[23%] shadow-[2px_2px_0px_#1E1B18] transition-transform group-hover:-translate-y-0.5"
+            className="h-8 w-8 sm:h-9 sm:w-9 rounded-[23%] shadow-[2px_2px_0px_var(--shadow-hard)] transition-transform group-hover:-translate-y-0.5"
           />
           <div>
-            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#1E1B18]">
+            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--ink-primary)]">
               Vakta
             </span>
-            <span className="hidden md:inline-block ml-2 text-xs font-medium text-[#575049]">
+            <span className="hidden md:inline-block ml-2 text-xs font-medium text-[var(--ink-body)]">
               Speak daily, improve daily
             </span>
           </div>
@@ -49,6 +50,7 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
         )}
 
         <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle />
           <Link
             href="/history"
             title={`${streak} ${streak === 1 ? "day" : "days"} speaking streak`}

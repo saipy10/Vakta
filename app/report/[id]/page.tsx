@@ -335,6 +335,7 @@ export default function ReportPage() {
         <CoachAudioPlayer
           summaryText={displayCoachSummary}
           languageCode={coachLanguage}
+          characterId={scorecard.characterId}
           initialAudioBase64={
             viewLang === "original" ? scorecard.coachAudioBase64 : undefined
           }

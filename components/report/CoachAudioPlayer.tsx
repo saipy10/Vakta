@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { Volume2, Play, Square, Loader2 } from "lucide-react";
+import { getCharacter, type CharacterId } from "@/lib/characters";
 import { SpeechLanguage } from "@/lib/types";
 
 interface CoachAudioPlayerProps {
   summaryText: string;
   languageCode?: SpeechLanguage;
+  characterId?: CharacterId;
   initialAudioBase64?: string;
   onAudioLoaded?: (base64: string) => void;
 }
@@ -20,9 +22,11 @@ const LANGUAGE_LABEL: Record<SpeechLanguage, string> = {
 export function CoachAudioPlayer({
   summaryText,
   languageCode = "en-IN",
+  characterId,
   initialAudioBase64,
   onAudioLoaded,
 }: CoachAudioPlayerProps) {
+  const coach = characterId ? getCharacter(characterId) : null;
   const [audioBase64, setAudioBase64] = useState<string | undefined>(
     initialAudioBase64
   );
@@ -57,7 +61,7 @@ export function CoachAudioPlayer({
         const res = await fetch("/api/coach-audio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: summaryText, languageCode }),
+          body: JSON.stringify({ text: summaryText, languageCode, characterId }),
         });
         const data = await res.json();
         if (!res.ok || !data.audioBase64) {
@@ -93,7 +97,7 @@ export function CoachAudioPlayer({
       <div className="space-y-1 min-w-0">
         <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D5A80]">
           <Volume2 className="h-4 w-4 shrink-0" />
-          <span>Bulbul TTS Coach Tip (15s)</span>
+          <span>{coach ? `${coach.name} · Bulbul Voice` : "Bulbul TTS Coach Tip (15s)"}</span>
           <span className="rounded border border-[#3D5A80]/40 bg-white/70 px-1.5 py-0.5 text-[10px] font-mono-num text-[#3D5A80]">
             {LANGUAGE_LABEL[languageCode]}
           </span>

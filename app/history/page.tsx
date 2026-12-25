@@ -6,6 +6,8 @@ import { Flame, Mic2, Trophy, ArrowRight, Trash2 } from "lucide-react";
 import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
+import { CharacterAvatar } from "@/components/character/CharacterAvatar";
+import { getCharacter } from "@/lib/characters";
 import {
   calculateStreakDays,
   deleteVideoBlob,
@@ -111,8 +113,8 @@ export default function HistoryPage() {
               No recordings yet
             </h2>
             <p className="text-sm text-[#575049]">
-              Complete your first 3-minute speaking session or try the 1-Click
-              Sample Demo on the home page.
+              Pick a coach on the home page and read your first set of lines
+              aloud to start tracking progress.
             </p>
           </PaperCard>
         ) : (
@@ -125,7 +127,21 @@ export default function HistoryPage() {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
+                    {item.characterId && (
+                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] pl-0.5 pr-2 py-0.5 text-[11px] font-bold text-[#1E1B18]">
+                        <CharacterAvatar
+                          characterId={item.characterId}
+                          size="xs"
+                          showHalo={false}
+                          className="h-4.5 w-4.5"
+                        />
+                        {getCharacter(item.characterId).name}
+                      </span>
+                    )}
                     <CutoutBadge tone="slate">{item.domain}</CutoutBadge>
+                    {item.audience && (
+                      <CutoutBadge tone="kraft">{item.audience}</CutoutBadge>
+                    )}
                     {item.isDemo && <CutoutBadge tone="mustard">Demo</CutoutBadge>}
                     <span className="text-xs font-mono-num text-[#575049]">
                       {new Date(item.createdAt).toLocaleDateString()} ·{" "}

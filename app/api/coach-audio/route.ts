@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCharacter } from "@/lib/characters";
 import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import { getSarvamClient, normalizeSpeechLanguage } from "@/lib/sarvam";
 
@@ -8,10 +9,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const text = String(body.text || "").trim().slice(0, 1000);
+    const text = String(body.text || "").trim().slice(0, 1200);
     const languageCode = normalizeSpeechLanguage(
       typeof body.languageCode === "string" ? body.languageCode : undefined
     );
+    const character = getCharacter(
+      typeof body.characterId === "string" ? body.characterId : undefined
+    );
+
     if (!text) {
       return NextResponse.json({ error: "Missing text for TTS" }, { status: 400 });
     }
@@ -21,8 +26,10 @@ export async function POST(req: NextRequest) {
       text,
       language_code: languageCode,
       model: "bulbul:v3",
-      speaker: "shubh",
-      pace: 1.0,
+      speaker: character.sarvamSpeaker,
+      pace: character.voice.pace,
+      temperature: character.voice.temperature,
+      enable_preprocessing: true,
     });
 
     const audioBase64 = ttsRes.audios?.[0];
@@ -34,6 +41,8 @@ export async function POST(req: NextRequest) {
       audioBase64,
       mimeType: "audio/wav",
       languageCode,
+      characterId: character.id,
+      speaker: character.sarvamSpeaker,
     });
   } catch (err) {
     console.error("[/api/coach-audio] Error:", err);

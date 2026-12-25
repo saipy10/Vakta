@@ -8,6 +8,8 @@ export type DomainId =
 
 export type SpeechLanguage = "en-IN" | "hi-IN" | "mr-IN";
 
+export type CharacterId = "kabir" | "ritu" | "vikram" | "kavya";
+
 export interface DomainInfo {
   id: DomainId;
   label: string;
@@ -193,6 +195,10 @@ export interface AnalysisScorecard {
   detectedLanguageConfidence?: number;
   prismSource?: "sarvam-prism" | "sarvam-105b";
   isDemo?: boolean;
+  characterId?: CharacterId;
+  audience?: string;
+  scriptLines?: string[];
+  whatsLacking?: string[];
   transcript: string;
   acoustic: AcousticMetrics;
   scores: {

@@ -1,4 +1,4 @@
-import { AnalysisScorecard, DomainId, RecordingTemplateId, ScreenMode, SpeechLanguage, TopicItem } from "./types";
+import { AnalysisScorecard, CharacterId, DomainId, RecordingTemplateId, ScreenMode, SpeechLanguage, TopicItem } from "./types";
 
 const KEYS = {
   PREFS: "vakta_prefs_v1",
@@ -12,6 +12,8 @@ export interface UserPrefs {
   preferredTemplate: RecordingTemplateId;
   preferredScreenMode?: ScreenMode;
   preferredLanguage?: SpeechLanguage;
+  selectedCharacterId?: CharacterId;
+  voiceMuted?: boolean;
 }
 
 const DEFAULT_PREFS: UserPrefs = {
