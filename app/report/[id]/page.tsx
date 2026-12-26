@@ -48,8 +48,6 @@ interface TranslatedReportView {
 const REPORT_LANG_OPTIONS: { code: "original" | SpeechLanguage; label: string }[] = [
   { code: "original", label: "Original" },
   { code: "en-IN", label: "English" },
-  { code: "hi-IN", label: "Hindi" },
-  { code: "mr-IN", label: "Marathi" },
 ];
 
 export default function ReportPage() {
