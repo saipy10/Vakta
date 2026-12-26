@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import {
   getCharacter,
@@ -34,32 +34,34 @@ export function FullBodyCharacter({
   className,
 }: FullBodyCharacterProps) {
   const character = getCharacter(characterId);
-  const [waving, setWaving] = useState(false);
+  const [reacting, setReacting] = useState(false);
+  const reactionTimeout = useRef(0);
 
-  // Brief playful reaction on character tap
-  const triggerWave = () => {
-    if (waving) return;
-    setWaving(true);
-    window.setTimeout(() => setWaving(false), 1200);
+  useEffect(() => () => window.clearTimeout(reactionTimeout.current), []);
+
+  const triggerReaction = () => {
+    if (reacting) return;
+    setReacting(true);
+    reactionTimeout.current = window.setTimeout(() => setReacting(false), 1200);
   };
 
   const clampedMouth = Math.max(0, Math.min(1, mouthOpen));
 
   return (
     <div
-      onClick={triggerWave}
+      onClick={triggerReaction}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          triggerWave();
+          triggerReaction();
         }
       }}
-      aria-label={`${character.name}, tap to wave`}
-      title={`Tap ${character.name} to wave`}
+      aria-label={`See ${character.name}'s reaction`}
+      title={`See ${character.name}'s reaction`}
       className={clsx(
-        "relative flex items-end justify-center select-none cursor-pointer group shrink-0 animate-[fb-enter_520ms_cubic-bezier(0.22,1,0.36,1)]",
+        "relative flex items-end justify-center select-none cursor-pointer group shrink-0 motion-safe:animate-[fb-enter_520ms_cubic-bezier(0.22,1,0.36,1)]",
         SIZE_CLASSES[size],
         className
       )}
@@ -83,7 +85,7 @@ export function FullBodyCharacter({
         <div
           className={clsx(
             "pointer-events-none absolute bottom-3 h-7 w-4/5 rounded-full border-2 transition-all duration-150",
-            mood === "listening" && "animate-ping"
+            mood === "listening" && "motion-safe:animate-ping"
           )}
           style={{
             borderColor: character.accent,
@@ -96,33 +98,32 @@ export function FullBodyCharacter({
         />
       )}
 
-      {/* Full-Body Illustrated SVG Rig */}
       {characterId === "kabir" && (
-        <KabirFullBody mood={mood} mouthOpen={clampedMouth} excited={waving} />
+        <KabirFullBody mood={mood} mouthOpen={clampedMouth} excited={reacting} />
       )}
       {characterId === "ritu" && (
-        <RituFullBody mood={mood} mouthOpen={clampedMouth} excited={waving} />
+        <RituFullBody mood={mood} mouthOpen={clampedMouth} excited={reacting} />
       )}
       {characterId === "vikram" && (
-        <VikramFullBody mood={mood} mouthOpen={clampedMouth} excited={waving} />
+        <VikramFullBody mood={mood} mouthOpen={clampedMouth} excited={reacting} />
       )}
       {characterId === "kavya" && (
-        <KavyaFullBody mood={mood} mouthOpen={clampedMouth} excited={waving} />
+        <KavyaFullBody mood={mood} mouthOpen={clampedMouth} excited={reacting} />
       )}
 
       {/* Tiny Floating Mood Badge */}
       {mood === "thinking" && (
         <div className="absolute right-3 top-4 flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-2.5 py-1.5 shadow-[2px_2px_0px_var(--shadow-hard)]">
           <span
-            className="h-1.5 w-1.5 rounded-full animate-bounce"
+            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "0ms" }}
           />
           <span
-            className="h-1.5 w-1.5 rounded-full animate-bounce"
+            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "120ms" }}
           />
           <span
-            className="h-1.5 w-1.5 rounded-full animate-bounce"
+            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "240ms" }}
           />
         </div>
@@ -133,7 +134,7 @@ export function FullBodyCharacter({
           className="absolute right-4 top-8 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#1E1B18] shadow-[2px_2px_0px_#1E1B18]"
           style={{ backgroundColor: character.accent }}
         >
-          <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white motion-safe:animate-pulse" />
         </div>
       )}
     </div>
