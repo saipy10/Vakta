@@ -55,7 +55,7 @@ export function CharacterAvatar({
             className={clsx(
               "absolute inset-0 rounded-full border-[1.5px] transition-all duration-150",
               mood === "listening"
-                ? "motion-safe:animate-ping opacity-35"
+                ? "animate-ping opacity-35"
                 : mood === "speaking"
                 ? "opacity-45"
                 : "opacity-0"
@@ -71,7 +71,7 @@ export function CharacterAvatar({
           <div
             className={clsx(
               "absolute inset-1 rounded-full transition-all duration-200",
-              mood === "thinking" && "motion-safe:animate-pulse"
+              mood === "thinking" && "animate-pulse"
             )}
             style={{
               backgroundColor: character.backdrop,
@@ -89,6 +89,9 @@ export function CharacterAvatar({
         className={clsx(
           "relative h-full w-full overflow-hidden rounded-full border-[#1E1B18]",
           size === "xs" ? "border-[1.5px]" : "border-[2.2px] shadow-[4px_4px_0px_#1E1B18]",
+          mood === "idle" && !isCompact && "animate-[char-float_4.2s_ease-in-out_infinite]",
+          mood === "happy" && !isCompact && "animate-[char-bounce_0.9s_ease-in-out_infinite]",
+          mood === "listening" && !isCompact && "scale-[1.03] transition-transform duration-300"
         )}
         style={{ backgroundColor: character.backdrop }}
       >
@@ -177,15 +180,15 @@ export function CharacterAvatar({
       {mood === "thinking" && !isCompact && (
         <div className="absolute -right-1 top-1 flex items-center gap-1 rounded-full border-[1.5px] border-[#1E1B18] bg-white px-2.5 py-1.5 shadow-[2px_2px_0px_#1E1B18]">
           <span
-            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
+            className="h-1.5 w-1.5 rounded-full animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "0ms" }}
           />
           <span
-            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
+            className="h-1.5 w-1.5 rounded-full animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "120ms" }}
           />
           <span
-            className="h-1.5 w-1.5 rounded-full motion-safe:animate-bounce"
+            className="h-1.5 w-1.5 rounded-full animate-bounce"
             style={{ backgroundColor: character.accent, animationDelay: "240ms" }}
           />
         </div>
@@ -197,7 +200,7 @@ export function CharacterAvatar({
           className="absolute -bottom-1 right-2 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#1E1B18] shadow-[2px_2px_0px_#1E1B18]"
           style={{ backgroundColor: character.accent }}
         >
-          <span className="h-2.5 w-2.5 rounded-full bg-white motion-safe:animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse" />
         </div>
       )}
     </div>

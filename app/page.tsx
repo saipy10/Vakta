@@ -768,22 +768,24 @@ export default function VaktaCharacterHome() {
                 )}
               </div>
 
-              {/* Quiet Name & Live Mood Pill */}
-              <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-3 py-1 text-[11px] font-bold shadow-[2px_2px_0px_var(--shadow-warm)]">
-                <span
-                  className={clsx(
-                    "h-2 w-2 rounded-full",
-                    (currentMood === "speaking" ||
-                      currentMood === "listening" ||
-                      currentMood === "thinking") &&
-                      "animate-pulse"
-                  )}
-                  style={{ backgroundColor: character.accent }}
-                />
-                <span className="text-[var(--ink-primary)]">{character.name}</span>
-                <span className="text-[var(--ink-muted)]">·</span>
-                <span className="text-[var(--ink-body)]">{moodLabel}</span>
-              </div>
+              {/* Quiet Name & Live Mood Pill (shown only on intro portrait, not full bodies) */}
+              {stage === "intro" && (
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-3 py-1 text-[11px] font-bold shadow-[2px_2px_0px_var(--shadow-warm)]">
+                  <span
+                    className={clsx(
+                      "h-2 w-2 rounded-full",
+                      (currentMood === "speaking" ||
+                        currentMood === "listening" ||
+                        currentMood === "thinking") &&
+                        "animate-pulse"
+                    )}
+                    style={{ backgroundColor: character.accent }}
+                  />
+                  <span className="text-[var(--ink-primary)]">{character.name}</span>
+                  <span className="text-[var(--ink-muted)]">·</span>
+                  <span className="text-[var(--ink-body)]">{moodLabel}</span>
+                </div>
+              )}
             </div>
 
             {/* Dynamic Right-Hand Interaction Column */}
