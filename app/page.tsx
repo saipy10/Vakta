@@ -795,7 +795,7 @@ export default function VaktaCharacterHome() {
                     className="w-full"
                   />
 
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
                     <button
                       type="button"
                       onClick={goToCategory}
@@ -805,23 +805,13 @@ export default function VaktaCharacterHome() {
                       <span>Let&apos;s begin</span>
                       <ArrowRight className="h-4.5 w-4.5" />
                     </button>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                    <LanguageSelect
-                      id="intro-language-select"
-                      value={language}
-                      onChange={handleLanguageChange}
-                      size="sm"
-                    />
-                    <span>·</span>
                     <button
                       type="button"
                       onClick={() => {
                         voice.stop();
                         setStage("select");
                       }}
-                      className="hover:text-[var(--ink-primary)] font-semibold cursor-pointer"
+                      className="text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
                     >
                       Switch coach
                     </button>

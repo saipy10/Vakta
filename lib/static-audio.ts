@@ -4,6 +4,7 @@ import {
   type CharacterId,
   type CharacterScriptCopy,
 } from "./characters";
+import { SPEECH_LANGUAGES } from "./languages";
 import type { SpeechLanguage } from "./types";
 
 /**
@@ -24,11 +25,8 @@ export const STATIC_VOICE_KEYS = [
 
 export type StaticVoiceKey = (typeof STATIC_VOICE_KEYS)[number];
 
-export const STATIC_VOICE_LANGUAGES: readonly SpeechLanguage[] = [
-  "en-IN",
-  "hi-IN",
-  "mr-IN",
-];
+export const STATIC_VOICE_LANGUAGES: readonly SpeechLanguage[] =
+  SPEECH_LANGUAGES.map((l) => l.code);
 
 export function buildStaticVoiceUrl(
   characterId: CharacterId,

@@ -2,6 +2,7 @@ import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SarvamAIClient } from "sarvamai";
 import { CHARACTER_ORDER, CHARACTERS } from "../lib/characters.ts";
+import { SPEECH_LANGUAGES } from "../lib/languages.ts";
 
 const STATIC_VOICE_KEYS = [
   "preview",
@@ -13,7 +14,7 @@ const STATIC_VOICE_KEYS = [
   "noSpeech",
 ];
 
-const STATIC_VOICE_LANGUAGES = ["en-IN", "hi-IN", "mr-IN"];
+const STATIC_VOICE_LANGUAGES = SPEECH_LANGUAGES.map((l) => l.code);
 
 const apiKey = process.env.SARVAM_API_KEY;
 if (!apiKey) {
