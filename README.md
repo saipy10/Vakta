@@ -6,11 +6,9 @@
 
 ## Demo Launch Video
 
-<video src="public/demo/vakta-launch.mp4" controls width="100%" poster="public/screenshots/home.webp">
-  Your browser does not support inline video playback.
-</video>
+[![Watch the Vakta Demo Video on YouTube](public/screenshots/demo-poster.webp)](https://youtu.be/t3cDzJiMPLY)
 
-> If the inline player doesn't render in your Markdown viewer, [download or watch `public/demo/vakta-launch.mp4`](public/demo/vakta-launch.mp4).
+> Watch the demo video on YouTube: [https://youtu.be/t3cDzJiMPLY](https://youtu.be/t3cDzJiMPLY)
 
 ---
 
@@ -19,8 +17,18 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <strong>Home &amp; 3-Step Workflow</strong><br />
-      <img src="public/screenshots/home.webp" alt="Vakta Home" width="100%" />
+      <strong>Pick Your Coach (Light Mode)</strong><br />
+      <img src="public/screenshots/home.webp" alt="Vakta Coach Picker - Light Mode" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Pick Your Coach (Dark Mode)</strong><br />
+      <img src="public/screenshots/home-dark.webp" alt="Vakta Coach Picker - Dark Mode" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Interactive Coach Session</strong><br />
+      <img src="public/screenshots/coach.webp" alt="Vakta Interactive Coach Session" width="100%" />
     </td>
     <td align="center" width="50%">
       <strong>Quick Speaking Diagnostic (<code>/test</code>)</strong><br />
@@ -137,7 +145,7 @@ vakta/
 │   ├── studio/page.tsx             # Camera-first recording studio
 │   ├── test/page.tsx               # Quick speaking diagnostic flow
 │   ├── topics/page.tsx             # Domain, language, Dictate & Document AI topic selector
-│   └── page.tsx                    # Landing page & What's Vakta video modal
+│   └── page.tsx                    # Coach selector & interactive speaking flow
 ├── components/
 │   ├── paper/                      # Papercut UI cards, badges, nav & stepped progress
 │   ├── report/                     # ScoreDial, GrammarDiff, CoachAudioPlayer, Prosody & Craft panels
@@ -152,9 +160,8 @@ vakta/
 │   ├── topics.ts                   # Domain definitions & demo scorecard
 │   └── types.ts                    # Shared TypeScript interfaces
 └── public/
-    ├── demo/                       # Launch demo video (vakta-launch.mp4)
     ├── frames/                     # 20 SVG recording frame overlays
-    └── screenshots/                # App screenshots (WebP)
+    └── screenshots/                # App screenshots & YouTube poster (WebP)
 ```
 
 ---
