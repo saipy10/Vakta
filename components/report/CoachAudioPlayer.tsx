@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Volume2, Play, Square, Loader2 } from "lucide-react";
 import { getCharacter, type CharacterId } from "@/lib/characters";
+import { SPEECH_LANGUAGE_LABEL } from "@/lib/languages";
 import { getStaticVoiceUrl } from "@/lib/static-audio";
 import { SpeechLanguage } from "@/lib/types";
 
@@ -13,12 +14,6 @@ interface CoachAudioPlayerProps {
   initialAudioBase64?: string;
   onAudioLoaded?: (base64: string) => void;
 }
-
-const LANGUAGE_LABEL: Record<SpeechLanguage, string> = {
-  "en-IN": "EN",
-  "hi-IN": "HI",
-  "mr-IN": "MR",
-};
 
 export function CoachAudioPlayer({
   summaryText,
@@ -110,7 +105,7 @@ export function CoachAudioPlayer({
           <Volume2 className="h-4 w-4 shrink-0" />
           <span>{coach ? `${coach.name} · Bulbul Voice` : "Bulbul TTS Coach Tip (15s)"}</span>
           <span className="rounded border border-[#3D5A80]/40 bg-white/70 px-1.5 py-0.5 text-[10px] font-mono-num text-[#3D5A80]">
-            {LANGUAGE_LABEL[languageCode]}
+            {SPEECH_LANGUAGE_LABEL[languageCode]}
           </span>
         </div>
         <p className="text-sm text-[#1E1B18] leading-relaxed break-words">

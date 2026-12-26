@@ -6,7 +6,18 @@ export type DomainId =
   | "science"
   | "custom";
 
-export type SpeechLanguage = "en-IN" | "hi-IN" | "mr-IN";
+export type SpeechLanguage =
+  | "en-IN"
+  | "hi-IN"
+  | "mr-IN"
+  | "bn-IN"
+  | "gu-IN"
+  | "kn-IN"
+  | "ml-IN"
+  | "od-IN"
+  | "pa-IN"
+  | "ta-IN"
+  | "te-IN";
 
 export type CharacterId = "kabir" | "ritu" | "vikram" | "kavya";
 

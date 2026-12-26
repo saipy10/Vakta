@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSpeechLanguage } from "@/lib/languages";
 import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   getSarvamClient,
@@ -18,10 +19,9 @@ export async function POST(req: NextRequest) {
     );
     const rawSource =
       typeof body.sourceLanguage === "string" ? body.sourceLanguage : "auto";
-    const sourceLanguage: SpeechLanguage | "auto" =
-      rawSource === "en-IN" || rawSource === "hi-IN" || rawSource === "mr-IN"
-        ? rawSource
-        : "auto";
+    const sourceLanguage: SpeechLanguage | "auto" = isSpeechLanguage(rawSource)
+      ? rawSource
+      : "auto";
 
     const client = getSarvamClient();
 

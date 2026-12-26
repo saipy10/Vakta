@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { toDictateLanguageCode } from "@/lib/languages";
 import { API_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import {
   getSarvamClient,
@@ -32,9 +33,7 @@ export async function POST(req: NextRequest) {
     }
 
     const languageCode: SarvamAI.DictateLanguageCode =
-      rawLang === "en-IN" || rawLang === "hi-IN" || rawLang === "mr-IN"
-        ? rawLang
-        : "auto";
+      toDictateLanguageCode(rawLang);
 
     const arrayBuf = await audioFile.arrayBuffer();
     const buffer = Buffer.from(arrayBuf);

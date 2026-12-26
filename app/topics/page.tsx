@@ -27,18 +27,13 @@ import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
 import { DOMAINS } from "@/lib/topics";
 import { loadPrefs, saveActiveTopic, savePrefs } from "@/lib/storage";
+import { DEFAULT_SPEECH_LANGUAGE, SPEECH_LANGUAGES } from "@/lib/languages";
 import { DomainId, SpeechLanguage, StudyBrief, TopicItem } from "@/lib/types";
-
-const LANGUAGE_OPTIONS: { code: SpeechLanguage; label: string }[] = [
-  { code: "en-IN", label: "English" },
-  { code: "hi-IN", label: "Hindi" },
-  { code: "mr-IN", label: "Marathi" },
-];
 
 export default function TopicsPage() {
   const router = useRouter();
   const [selectedDomain, setSelectedDomain] = useState<DomainId | null>(null);
-  const [selectedLanguage, setSelectedLanguage] = useState<SpeechLanguage>("en-IN");
+  const [selectedLanguage, setSelectedLanguage] = useState<SpeechLanguage>(DEFAULT_SPEECH_LANGUAGE);
   const [generatedTopic, setGeneratedTopic] = useState<TopicItem | null>(null);
   const [customTitle, setCustomTitle] = useState("");
   const [customPrompt, setCustomPrompt] = useState(
@@ -618,9 +613,11 @@ export default function TopicsPage() {
                   }}
                   className="w-full appearance-none rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] px-4 py-3 pr-10 text-sm sm:text-base font-bold text-[#1E1B18] shadow-[2px_2px_0px_#E2D7C5] focus:outline-none focus:ring-2 focus:ring-[#D95D39] cursor-pointer"
                 >
-                  {LANGUAGE_OPTIONS.map((lang) => (
+                  {SPEECH_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.label}
+                      {lang.code === "en-IN"
+                        ? lang.label
+                        : `${lang.label} · ${lang.nativeLabel}`}
                     </option>
                   ))}
                 </select>

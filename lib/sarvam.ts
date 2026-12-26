@@ -1,4 +1,5 @@
 import { SarvamAIClient } from "sarvamai";
+import { DEFAULT_SPEECH_LANGUAGE, isSpeechLanguage } from "./languages";
 import type { SpeechLanguage } from "./types";
 
 let cachedClient: SarvamAIClient | null = null;
@@ -19,10 +20,10 @@ export function getSarvamClient(): SarvamAIClient {
 }
 
 export function normalizeSpeechLanguage(raw?: string | null): SpeechLanguage {
-  if (raw === "hi-IN" || raw === "mr-IN" || raw === "en-IN") {
+  if (isSpeechLanguage(raw)) {
     return raw;
   }
-  return "en-IN";
+  return DEFAULT_SPEECH_LANGUAGE;
 }
 
 export function normalizeAudioContentType(rawType?: string | null): string {

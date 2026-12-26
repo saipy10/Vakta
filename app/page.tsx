@@ -44,6 +44,7 @@ import {
   savePrefs,
   saveScorecard,
 } from "@/lib/storage";
+import { DEFAULT_SPEECH_LANGUAGE } from "@/lib/languages";
 import type { AcousticMetrics, DomainId, SpeechLanguage } from "@/lib/types";
 import type { CharacterScriptResponse } from "@/app/api/character-script/route";
 import type { CharacterFeedbackResponse } from "@/app/api/character-feedback/route";
@@ -52,6 +53,7 @@ import { FullBodyCharacter } from "@/components/character/FullBodyCharacter";
 import { SpeechBubble } from "@/components/character/SpeechBubble";
 import { MinimalTopBar } from "@/components/character/MinimalTopBar";
 import { useCharacterVoice } from "@/components/character/useCharacterVoice";
+import { LanguageSelect } from "@/components/ui/LanguageSelect";
 
 type Stage =
   | "boot"
@@ -63,12 +65,6 @@ type Stage =
   | "read"
   | "analyzing"
   | "feedback";
-
-const LANG_OPTIONS: { code: SpeechLanguage; label: string }[] = [
-  { code: "en-IN", label: "EN" },
-  { code: "hi-IN", label: "HI" },
-  { code: "mr-IN", label: "MR" },
-];
 
 function AudienceIcon({
   icon,
@@ -103,7 +99,7 @@ export default function VaktaCharacterHome() {
   const [stage, setStage] = useState<Stage>("boot");
   const [characterId, setCharacterId] = useState<CharacterId>("kabir");
   const [isReturning, setIsReturning] = useState(false);
-  const [language, setLanguage] = useState<SpeechLanguage>("en-IN");
+  const [language, setLanguage] = useState<SpeechLanguage>(DEFAULT_SPEECH_LANGUAGE);
 
   // Selection state
   const [domain, setDomain] = useState<DomainId>("tech");
@@ -700,24 +696,12 @@ export default function VaktaCharacterHome() {
               })}
             </div>
 
-            {/* Minimal Language Switcher */}
-            <div className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] p-1">
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => handleLanguageChange(opt.code)}
-                  className={clsx(
-                    "rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer",
-                    language === opt.code
-                      ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)]"
-                      : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            {/* Language Selector Dropdown */}
+            <LanguageSelect
+              id="home-language-select"
+              value={language}
+              onChange={handleLanguageChange}
+            />
           </section>
         )}
 
@@ -824,23 +808,12 @@ export default function VaktaCharacterHome() {
                   </div>
 
                   <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                    <div className="inline-flex items-center gap-0.5 rounded-full border border-[var(--border-warm)] bg-[var(--paper-card)] p-0.5">
-                      {LANG_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.code}
-                          type="button"
-                          onClick={() => handleLanguageChange(opt.code)}
-                          className={clsx(
-                            "rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-colors cursor-pointer",
-                            language === opt.code
-                              ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)]"
-                              : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
-                          )}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+                    <LanguageSelect
+                      id="intro-language-select"
+                      value={language}
+                      onChange={handleLanguageChange}
+                      size="sm"
+                    />
                     <span>·</span>
                     <button
                       type="button"
