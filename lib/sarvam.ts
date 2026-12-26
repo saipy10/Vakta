@@ -1,4 +1,4 @@
-import { SarvamAIClient } from "sarvamai";
+import { SarvamAIClient, type SarvamAI } from "sarvamai";
 import { DEFAULT_SPEECH_LANGUAGE, isSpeechLanguage } from "./languages";
 import type { SpeechLanguage } from "./types";
 
@@ -119,4 +119,191 @@ export function mapPrismScoreToHundred(
 ): number {
   if (!Number.isFinite(expectedScore) || maxLevelIndex <= 0) return 50;
   return Math.max(0, Math.min(100, Math.round((expectedScore / maxLevelIndex) * 100)));
+}
+
+const REALTIME_STT_MAX_SECONDS = 28;
+const BATCH_STT_POLL_INTERVAL_MS = 1500;
+const BATCH_STT_TIMEOUT_MS = 180_000;
+
+export interface TranscribeAudioOptions {
+  buffer: Buffer;
+  filename?: string;
+  contentType?: string | null;
+  durationSeconds?: number;
+  languageCode?: SarvamAI.SpeechToTextLanguage;
+  mode?: SarvamAI.Mode;
+  model?: SarvamAI.SpeechToTextBatchModel;
+}
+
+function isSttDurationLimitError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  const rawBody =
+    err && typeof err === "object" && "body" in err
+      ? (err as { body?: unknown }).body
+      : undefined;
+  const bodyStr =
+    typeof rawBody === "object" && rawBody !== null
+      ? JSON.stringify(rawBody)
+      : String(rawBody ?? "");
+  const combined = `${msg} ${bodyStr}`.toLowerCase();
+  return (
+    combined.includes("30 seconds") ||
+    combined.includes("batch api") ||
+    (combined.includes("duration") && combined.includes("exceeds"))
+  );
+}
+
+function sanitizeBatchFilename(filename?: string): string {
+  const base = (filename || "recording.webm").split(/[/\\]/).pop() || "recording.webm";
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, "_");
+  return cleaned || "recording.webm";
+}
+
+async function transcribeViaBatchJob(
+  client: SarvamAIClient,
+  options: {
+    buffer: Buffer;
+    filename: string;
+    contentType: string;
+    languageCode: SarvamAI.SpeechToTextLanguage;
+    mode: SarvamAI.Mode;
+    model: SarvamAI.SpeechToTextBatchModel;
+  }
+): Promise<SarvamAI.SpeechToTextResponse> {
+  const job = await client.speechToTextJob.createJob({
+    model: options.model,
+    mode: options.mode,
+    languageCode: options.languageCode,
+  });
+
+  const uploadLinks = await client.speechToTextJob.getUploadLinks({
+    job_id: job.jobId,
+    files: [options.filename],
+  });
+  const uploadUrl = uploadLinks.upload_urls?.[options.filename]?.file_url;
+  if (!uploadUrl) {
+    throw new Error("Sarvam Batch STT did not return an upload URL.");
+  }
+
+  const uploadRes = await fetch(uploadUrl, {
+    method: "PUT",
+    body: new Uint8Array(options.buffer),
+    headers: {
+      "x-ms-blob-type": "BlockBlob",
+      "Content-Type": options.contentType,
+    },
+  });
+  if (!uploadRes.ok) {
+    throw new Error(
+      `Sarvam Batch STT upload failed (${uploadRes.status} ${uploadRes.statusText}).`
+    );
+  }
+
+  await job.start();
+
+  const deadline = Date.now() + BATCH_STT_TIMEOUT_MS;
+  while (true) {
+    const status = await job.getStatus();
+    const state = status.job_state.toLowerCase();
+
+    if (state === "failed") {
+      const fileError = status.job_details?.find((d) => d.error_message)?.error_message;
+      throw new Error(
+        status.error_message || fileError || "Sarvam Batch STT job failed."
+      );
+    }
+
+    if (state === "completed" || state === "partiallycompleted") {
+      break;
+    }
+
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `Sarvam Batch STT job ${job.jobId} timed out after ${BATCH_STT_TIMEOUT_MS / 1000}s.`
+      );
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, BATCH_STT_POLL_INTERVAL_MS));
+  }
+
+  const mappings = await job.getOutputMappings();
+  const outputFile = mappings[0]?.output_file;
+  if (!outputFile) {
+    const fileResults = await job.getFileResults();
+    const firstErr = fileResults.failed[0]?.error_message;
+    throw new Error(
+      firstErr || "Sarvam Batch STT completed without producing a transcript file."
+    );
+  }
+
+  const downloadLinks = await client.speechToTextJob.getDownloadLinks({
+    job_id: job.jobId,
+    files: [outputFile],
+  });
+  const downloadUrl = downloadLinks.download_urls?.[outputFile]?.file_url;
+  if (!downloadUrl) {
+    throw new Error("Sarvam Batch STT did not return a download URL.");
+  }
+
+  const outputRes = await fetch(downloadUrl);
+  if (!outputRes.ok) {
+    throw new Error(
+      `Failed to download Sarvam Batch STT output (${outputRes.status}).`
+    );
+  }
+
+  return (await outputRes.json()) as SarvamAI.SpeechToTextResponse;
+}
+
+/**
+ * Transcribes audio using Sarvam Saaras v4. Uses the fast synchronous STT
+ * endpoint for clips <= 28s, and automatically uses (or falls back to) the
+ * Sarvam Batch STT Job API for audio longer than 30 seconds.
+ */
+export async function transcribeAudioWithBatchFallback(
+  client: SarvamAIClient,
+  options: TranscribeAudioOptions
+): Promise<SarvamAI.SpeechToTextResponse> {
+  const filename = sanitizeBatchFilename(options.filename);
+  const contentType = normalizeAudioContentType(options.contentType);
+  const languageCode = options.languageCode ?? "unknown";
+  const mode = options.mode ?? "verbatim";
+  const model = options.model ?? "saaras:v4";
+
+  const batchArgs = {
+    buffer: options.buffer,
+    filename,
+    contentType,
+    languageCode,
+    mode,
+    model,
+  };
+
+  if (
+    typeof options.durationSeconds === "number" &&
+    options.durationSeconds > REALTIME_STT_MAX_SECONDS
+  ) {
+    return transcribeViaBatchJob(client, batchArgs);
+  }
+
+  try {
+    return await client.speechToText.transcribe({
+      file: {
+        data: options.buffer,
+        filename,
+        contentType,
+      },
+      model,
+      mode,
+      language_code: languageCode,
+    });
+  } catch (err) {
+    if (isSttDurationLimitError(err)) {
+      console.warn(
+        "[sarvam] Audio exceeded 30s realtime STT limit; retrying with Batch STT API."
+      );
+      return transcribeViaBatchJob(client, batchArgs);
+    }
+    throw err;
+  }
 }

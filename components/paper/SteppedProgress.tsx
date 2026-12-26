@@ -24,10 +24,10 @@ export function SteppedProgress({ currentStep }: SteppedProgressProps) {
               className={clsx(
                 "flex items-center gap-1 sm:gap-1.5 rounded-full border-[1.5px] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors",
                 isCurrent
-                  ? "bg-[#D95D39] text-[#FFFFFF] border-[#1E1B18] shadow-[2px_2px_0px_#1E1B18]"
+                  ? "bg-[#D95D39] text-[#FFFFFF] border-[var(--ink-outline)] shadow-[2px_2px_0px_var(--shadow-hard)]"
                   : isDone
-                  ? "bg-[#3A7D5C] text-[#FFFFFF] border-[#1E1B18]"
-                  : "bg-[#F1E9DC] text-[#575049] border-[#D8CBB8]"
+                  ? "bg-[#3A7D5C] text-[#FFFFFF] border-[var(--ink-outline)]"
+                  : "bg-[var(--paper-kraft)] text-[var(--ink-body)] border-[var(--border-warm)]"
               )}
             >
               <span className="font-mono-num">{s.num}</span>
@@ -39,7 +39,7 @@ export function SteppedProgress({ currentStep }: SteppedProgressProps) {
               <div
                 className={clsx(
                   "h-[2px] w-2.5 sm:w-5 shrink-0",
-                  s.num < currentStep ? "bg-[#3A7D5C]" : "bg-[#D8CBB8]"
+                  s.num < currentStep ? "bg-[#3A7D5C]" : "bg-[var(--border-warm)]"
                 )}
               />
             )}

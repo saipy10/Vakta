@@ -8,8 +8,8 @@ import {
   extractJsonBlock,
   getSarvamClient,
   mapPrismScoreToHundred,
-  normalizeAudioContentType,
   normalizeSpeechLanguage,
+  transcribeAudioWithBatchFallback,
 } from "@/lib/sarvam";
 import {
   AcousticMetrics,
@@ -121,15 +121,14 @@ export async function POST(req: NextRequest) {
     if (audioFile && audioFile.size > 0) {
       const arrayBuf = await audioFile.arrayBuffer();
       const buffer = Buffer.from(arrayBuf);
-      const sttRes = await client.speechToText.transcribe({
-        file: {
-          data: buffer,
-          filename: audioFile.name || "recording.webm",
-          contentType: normalizeAudioContentType(audioFile.type),
-        },
+      const sttRes = await transcribeAudioWithBatchFallback(client, {
+        buffer,
+        filename: audioFile.name || "recording.webm",
+        contentType: audioFile.type,
+        durationSeconds: acoustic.durationSeconds,
         model: "saaras:v4",
         mode: "verbatim",
-        language_code: "unknown",
+        languageCode: "unknown",
       });
       transcript = sttRes.transcript?.trim() || "";
       detectedLanguage = sttRes.language_code ?? undefined;

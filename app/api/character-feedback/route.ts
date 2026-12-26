@@ -9,8 +9,8 @@ import {
   extractJsonBlock,
   getSarvamClient,
   mapPrismScoreToHundred,
-  normalizeAudioContentType,
   normalizeSpeechLanguage,
+  transcribeAudioWithBatchFallback,
   translateTextChunked,
 } from "@/lib/sarvam";
 import {
@@ -136,17 +136,16 @@ export async function POST(req: NextRequest) {
 
     const client = getSarvamClient();
 
-    // Step 1: Sarvam Saaras v4 verbatim STT
+    // Step 1: Sarvam Saaras v4 verbatim STT (auto-switches to Batch API if > 30s)
     const buffer = Buffer.from(await audioFile.arrayBuffer());
-    const sttRes = await client.speechToText.transcribe({
-      file: {
-        data: buffer,
-        filename: audioFile.name || "reading.webm",
-        contentType: normalizeAudioContentType(audioFile.type),
-      },
+    const sttRes = await transcribeAudioWithBatchFallback(client, {
+      buffer,
+      filename: audioFile.name || "reading.webm",
+      contentType: audioFile.type,
+      durationSeconds: acoustic.durationSeconds,
       model: "saaras:v4",
       mode: "verbatim",
-      language_code: "unknown",
+      languageCode: "unknown",
     });
 
     const rawTranscript = sttRes.transcript?.trim() || "";

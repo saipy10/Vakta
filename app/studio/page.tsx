@@ -429,10 +429,10 @@ export default function StudioPage() {
         <TopNav step={2} />
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-12">
           <PaperCard variant="layered" padding="lg" className="w-full text-center space-y-4">
-            <h1 className="font-display text-2xl font-bold text-[#1E1B18]">
+            <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
               No topic selected yet
             </h1>
-            <p className="text-sm text-[#575049]">
+            <p className="text-sm text-[var(--ink-body)]">
               Generate a topic or enter your own before opening the recording studio.
             </p>
             <Link
@@ -457,7 +457,7 @@ export default function StudioPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <Link
             href="/topics"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#575049] hover:text-[#1E1B18]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Change Topic Capsule</span>
@@ -466,7 +466,7 @@ export default function StudioPage() {
           <div
             role="radiogroup"
             aria-label="Screen Recording Format"
-            className="flex sm:inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-1 w-full sm:w-auto"
+            className="flex sm:inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-1 w-full sm:w-auto"
           >
             <button
               type="button"
@@ -477,8 +477,8 @@ export default function StudioPage() {
               className={clsx(
                 "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer",
                 screenMode === "mobile"
-                  ? "bg-[#1E1B18] text-white"
-                  : "text-[#575049] hover:text-[#1E1B18]",
+                  ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)]"
+                  : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]",
                 status !== "idle" && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -494,8 +494,8 @@ export default function StudioPage() {
               className={clsx(
                 "flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer",
                 screenMode === "laptop"
-                  ? "bg-[#1E1B18] text-white"
-                  : "text-[#575049] hover:text-[#1E1B18]",
+                  ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)]"
+                  : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]",
                 status !== "idle" && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -506,7 +506,7 @@ export default function StudioPage() {
         </div>
 
         {error && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-3 text-sm text-[#A83E1E]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-3 text-sm text-[#A83E1E] dark:text-[#F29479]">
             <div className="flex items-center gap-2.5 min-w-0">
               <AlertCircle className="h-4.5 w-4.5 shrink-0" />
               <span className="break-words">{error}</span>
@@ -515,7 +515,7 @@ export default function StudioPage() {
               <button
                 type="button"
                 onClick={() => initCamera()}
-                className="self-start sm:self-auto shrink-0 rounded-lg border border-[#1E1B18] bg-white px-3 py-1.5 text-xs font-bold text-[#1E1B18] cursor-pointer"
+                className="self-start sm:self-auto shrink-0 rounded-lg border border-[var(--ink-outline)] bg-[var(--paper-card)] px-3 py-1.5 text-xs font-bold text-[var(--ink-primary)] cursor-pointer"
               >
                 Retry Camera
               </button>
@@ -574,12 +574,12 @@ export default function StudioPage() {
               )}
 
               {status === "analyzing" && (
-                <div className="absolute inset-0 bg-[#FAF6F0]/92 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 px-6 text-center">
+                <div className="absolute inset-0 bg-[var(--paper-canvas)]/92 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 px-6 text-center">
                   <Loader2 className="h-10 w-10 animate-spin text-[#D95D39]" />
-                  <div className="font-display text-xl font-bold text-[#1E1B18]">
+                  <div className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Analyzing with Saaras, 105B &amp; Prism...
                   </div>
-                  <p className="text-sm text-[#575049] flex items-center gap-1.5">
+                  <p className="text-sm text-[var(--ink-body)] flex items-center gap-1.5">
                     <Sparkles className="h-4 w-4 text-[#E09F3E]" />
                     Transcribing speech, checking key points, and scoring delivery
                   </p>
@@ -712,7 +712,7 @@ export default function StudioPage() {
           {/* Vertical Zoom Bar (Outside, to the right of frame) */}
           <div
             aria-label="Zoom controls"
-            className="shrink-0 w-11 sm:w-12 flex flex-col items-center gap-2 rounded-2xl border-[1.5px] border-[#1E1B18] bg-[#FFFFFF] px-1.5 py-2.5 shadow-[3px_3px_0px_#E2D7C5]"
+            className="shrink-0 w-11 sm:w-12 flex flex-col items-center gap-2 rounded-2xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-1.5 py-2.5 shadow-[3px_3px_0px_var(--shadow-warm)]"
           >
             <button
               type="button"
@@ -721,7 +721,7 @@ export default function StudioPage() {
               onClick={() =>
                 setZoom((z) => Math.min(2.5, Math.round((z + 0.1) * 10) / 10))
               }
-              className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] text-[#1E1B18] hover:bg-[#F1E9DC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] text-[var(--ink-primary)] hover:bg-[var(--paper-kraft)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <ZoomIn className="h-4 w-4" />
             </button>
@@ -747,12 +747,12 @@ export default function StudioPage() {
               onClick={() =>
                 setZoom((z) => Math.max(1, Math.round((z - 0.1) * 10) / 10))
               }
-              className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] text-[#1E1B18] hover:bg-[#F1E9DC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] text-[var(--ink-primary)] hover:bg-[var(--paper-kraft)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <ZoomOut className="h-4 w-4" />
             </button>
 
-            <span className="font-mono-num text-[11px] font-bold text-[#1E1B18] leading-none pt-0.5">
+            <span className="font-mono-num text-[11px] font-bold text-[var(--ink-primary)] leading-none pt-0.5">
               {zoom.toFixed(1)}×
             </span>
 
@@ -762,7 +762,7 @@ export default function StudioPage() {
                 aria-label="Reset zoom"
                 title="Reset zoom"
                 onClick={() => setZoom(1)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] text-[#575049] hover:border-[#1E1B18] hover:text-[#1E1B18] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-canvas)] text-[var(--ink-body)] hover:border-[var(--ink-outline)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -774,10 +774,10 @@ export default function StudioPage() {
         <PaperCard variant="kraft" padding="sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#575049]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-body)]">
                 Active Topic
               </div>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-[#1E1B18]">
+              <h1 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)]">
                 {topic?.title ?? "Loading topic..."}
               </h1>
             </div>
@@ -787,7 +787,7 @@ export default function StudioPage() {
                 pitchHz={livePitch}
                 isRecording={status === "recording"}
               />
-              <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FFFFFF] px-3.5 py-2 font-mono-num text-sm font-bold text-[#1E1B18]">
+              <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-3.5 py-2 font-mono-num text-sm font-bold text-[var(--ink-primary)]">
                 {formatTime(elapsed)}
               </div>
             </div>

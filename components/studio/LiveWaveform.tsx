@@ -13,7 +13,7 @@ export function LiveWaveform({ rms, pitchHz, isRecording }: LiveWaveformProps) {
   const bars = [0.45, 0.7, 0.9, 1.0, 0.85, 0.65, 0.5, 0.8, 0.95, 0.6, 0.75, 0.4];
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] px-3.5 py-2">
+    <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] px-3.5 py-2">
       <div className="flex items-end gap-1 h-6">
         {bars.map((mult, idx) => {
           const heightPct = isRecording
@@ -26,13 +26,13 @@ export function LiveWaveform({ rms, pitchHz, isRecording }: LiveWaveformProps) {
               style={{
                 height: `${heightPct}%`,
                 backgroundColor:
-                  level > 65 ? "#D95D39" : level > 25 ? "#3A7D5C" : "#8A8177",
+                  level > 65 ? "#D95D39" : level > 25 ? "#3A7D5C" : "var(--ink-muted)",
               }}
             />
           );
         })}
       </div>
-      <div className="text-xs font-mono-num text-[#575049]">
+      <div className="text-xs font-mono-num text-[var(--ink-body)]">
         {isRecording ? (
           <span>
             VOL {level}% · {pitchHz > 0 ? `${pitchHz} Hz` : "Pause"}

@@ -35,7 +35,7 @@ export function ScoreDial({
             cy="40"
             r={radius}
             fill="none"
-            stroke="#F1E9DC"
+            stroke="var(--paper-kraft)"
             strokeWidth="7"
           />
           <circle
@@ -50,15 +50,15 @@ export function ScoreDial({
             strokeDashoffset={offset}
           />
         </svg>
-        <span className="absolute font-mono-num text-base sm:text-lg font-bold text-[#1E1B18]">
+        <span className="absolute font-mono-num text-base sm:text-lg font-bold text-[var(--ink-primary)]">
           {clamped}
         </span>
       </div>
-      <div className="mt-2 font-display text-xs sm:text-sm font-bold text-[#1E1B18]">
+      <div className="mt-2 font-display text-xs sm:text-sm font-bold text-[var(--ink-primary)]">
         {label}
       </div>
       {subtitle && (
-        <div className="mt-0.5 text-[11px] text-[#575049]">{subtitle}</div>
+        <div className="mt-0.5 text-[11px] text-[var(--ink-body)]">{subtitle}</div>
       )}
     </div>
   );

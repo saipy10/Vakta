@@ -549,7 +549,7 @@ export default function TopicsPage() {
         <div className="space-y-1.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#575049] hover:text-[#1E1B18]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Start</span>
@@ -563,7 +563,7 @@ export default function TopicsPage() {
             <div className="space-y-2 flex-1 min-w-0 sm:max-w-md">
               <label
                 htmlFor="category-select"
-                className="block text-xs font-bold uppercase tracking-wider text-[#575049]"
+                className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-body)]"
               >
                 Category
               </label>
@@ -576,7 +576,7 @@ export default function TopicsPage() {
                     const val = e.target.value as DomainId;
                     if (val) handleSelectCategory(val);
                   }}
-                  className="w-full appearance-none rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] px-4 py-3 pr-10 text-sm sm:text-base font-bold text-[#1E1B18] shadow-[2px_2px_0px_#E2D7C5] focus:outline-none focus:ring-2 focus:ring-[#D95D39] cursor-pointer"
+                  className="w-full appearance-none rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] px-4 py-3 pr-10 text-sm sm:text-base font-bold text-[var(--ink-primary)] shadow-[2px_2px_0px_var(--shadow-warm)] focus:outline-none focus:ring-2 focus:ring-[#D95D39] cursor-pointer"
                 >
                   <option value="" disabled>
                     Select a category...
@@ -587,14 +587,14 @@ export default function TopicsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#1E1B18]" />
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-primary)]" />
               </div>
             </div>
 
             <div className="space-y-2 w-full sm:w-44 shrink-0">
               <label
                 htmlFor="language-select"
-                className="block text-xs font-bold uppercase tracking-wider text-[#575049]"
+                className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-body)]"
               >
                 Language
               </label>
@@ -611,7 +611,7 @@ export default function TopicsPage() {
                       handleTranslateActiveCapsule(val);
                     }
                   }}
-                  className="w-full appearance-none rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] px-4 py-3 pr-10 text-sm sm:text-base font-bold text-[#1E1B18] shadow-[2px_2px_0px_#E2D7C5] focus:outline-none focus:ring-2 focus:ring-[#D95D39] cursor-pointer"
+                  className="w-full appearance-none rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] px-4 py-3 pr-10 text-sm sm:text-base font-bold text-[var(--ink-primary)] shadow-[2px_2px_0px_var(--shadow-warm)] focus:outline-none focus:ring-2 focus:ring-[#D95D39] cursor-pointer"
                 >
                   {SPEECH_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -621,7 +621,7 @@ export default function TopicsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#1E1B18]" />
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-primary)]" />
               </div>
             </div>
 
@@ -655,21 +655,21 @@ export default function TopicsPage() {
           </div>
 
           {topicError && (
-            <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-3 text-sm text-[#A83E1E]">
+            <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-3 text-sm text-[#A83E1E] dark:text-[#F29479]">
               <AlertCircle className="h-4.5 w-4.5 shrink-0" />
               <span className="break-words">{topicError}</span>
             </div>
           )}
 
           {(generatingTopic || activeTopic) && (
-            <div className="pt-6 border-t-[1.5px] border-dashed border-[#D8CBB8]">
+            <div className="pt-6 border-t-[1.5px] border-dashed border-[var(--border-warm)]">
               {generatingTopic ? (
                 <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
                   <Loader2 className="h-8 w-8 animate-spin text-[#D95D39]" />
-                  <div className="font-display text-xl font-bold text-[#1E1B18]">
+                  <div className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Generating a random {currentDomainInfo.shortLabel} topic...
                   </div>
-                  <p className="text-sm text-[#575049] flex items-center gap-1.5">
+                  <p className="text-sm text-[var(--ink-body)] flex items-center gap-1.5">
                     <Sparkles className="h-4 w-4 text-[#E09F3E]" />
                     Tailoring prompt &amp; video outline points
                   </p>
@@ -682,7 +682,7 @@ export default function TopicsPage() {
                         <div className="space-y-3">
                           <label
                             htmlFor="custom-topic-input"
-                            className="block font-display text-xl sm:text-2xl font-bold text-[#1E1B18]"
+                            className="block font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]"
                           >
                             What do you want to explain today?
                           </label>
@@ -693,7 +693,7 @@ export default function TopicsPage() {
                               value={customTitle}
                               onChange={(e) => setCustomTitle(e.target.value)}
                               placeholder="e.g., How UPI settles payments in under 2 seconds"
-                              className="flex-1 min-w-0 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] px-4 py-3 text-base text-[#1E1B18] placeholder:text-[#8A8177] focus:outline-none focus:ring-2 focus:ring-[#D95D39]"
+                              className="flex-1 min-w-0 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] px-4 py-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#D95D39]"
                             />
                             <button
                               type="button"
@@ -712,7 +712,7 @@ export default function TopicsPage() {
                               className={`paper-btn shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-3 text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-50 ${
                                 dictating
                                   ? "bg-[#D95D39] text-white"
-                                  : "bg-[#F1E9DC] text-[#1E1B18]"
+                                  : "bg-[var(--paper-kraft)] text-[var(--ink-primary)]"
                               }`}
                             >
                               {transcribingDictation ? (
@@ -732,19 +732,19 @@ export default function TopicsPage() {
                           </div>
 
                           {/* Upload PDF / Slide / Notes -> Practice Capsule (Document AI) */}
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border-[1.5px] border-dashed border-[#B9AA95] bg-[#FAF6F0] px-4 py-3">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border-[1.5px] border-dashed border-[var(--border-warm)] bg-[var(--paper-canvas)] px-4 py-3">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <FileText className="h-4.5 w-4.5 text-[#3D5A80] shrink-0" />
-                              <div className="min-w-0 text-xs sm:text-sm text-[#575049]">
+                              <FileText className="h-4.5 w-4.5 text-[#3D5A80] dark:text-[#93B4DC] shrink-0" />
+                              <div className="min-w-0 text-xs sm:text-sm text-[var(--ink-body)]">
                                 {sourceDocInfo ? (
-                                  <span className="font-semibold text-[#1E1B18] break-words">
+                                  <span className="font-semibold text-[var(--ink-primary)] break-words">
                                     Parsed {sourceDocInfo.name} ({sourceDocInfo.pages}{" "}
                                     {sourceDocInfo.pages === 1 ? "page" : "pages"})
                                   </span>
                                 ) : (
                                   <span>
                                     Or upload a PDF, resume, or slide image to build a capsule with{" "}
-                                    <strong className="text-[#1E1B18]">Document AI</strong>
+                                    <strong className="text-[var(--ink-primary)]">Document AI</strong>
                                   </span>
                                 )}
                               </div>
@@ -760,16 +760,16 @@ export default function TopicsPage() {
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
                               disabled={loadingMode !== null || dictating}
-                              className="paper-btn w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#FFFFFF] px-3 py-2 text-xs font-bold text-[#1E1B18] cursor-pointer disabled:opacity-50"
+                              className="paper-btn w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--paper-card)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] cursor-pointer disabled:opacity-50"
                             >
                               {loadingMode === "document" ? (
                                 <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3D5A80]" />
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3D5A80] dark:text-[#93B4DC]" />
                                   <span>Parsing Doc...</span>
                                 </>
                               ) : (
                                 <>
-                                  <FileUp className="h-3.5 w-3.5 text-[#3D5A80]" />
+                                  <FileUp className="h-3.5 w-3.5 text-[#3D5A80] dark:text-[#93B4DC]" />
                                   <span>Upload Doc</span>
                                 </>
                               )}
@@ -777,7 +777,7 @@ export default function TopicsPage() {
                           </div>
 
                           {sourceDocInfo && (
-                            <p className="text-sm text-[#575049] leading-relaxed">
+                            <p className="text-sm text-[var(--ink-body)] leading-relaxed">
                               {customPrompt}
                             </p>
                           )}
@@ -794,16 +794,16 @@ export default function TopicsPage() {
                               </CutoutBadge>
                             )}
                             {loadingMode === "translate" && (
-                              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3D5A80]">
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3D5A80] dark:text-[#93B4DC]">
                                 <Loader2 className="h-3 w-3 animate-spin" />
                                 Translating...
                               </span>
                             )}
                           </div>
-                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1B18]">
+                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
                             {activeTopic.title}
                           </h2>
-                          <p className="text-sm sm:text-base text-[#575049] leading-relaxed max-w-2xl">
+                          <p className="text-sm sm:text-base text-[var(--ink-body)] leading-relaxed max-w-2xl">
                             {activeTopic.prompt}
                           </p>
                         </div>
@@ -820,7 +820,7 @@ export default function TopicsPage() {
                               )
                             }
                             disabled={generatingTopic || loadingMode !== null}
-                            className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#F1E9DC] px-4 py-2.5 text-sm font-bold text-[#1E1B18] cursor-pointer"
+                            className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--paper-kraft)] px-4 py-2.5 text-sm font-bold text-[var(--ink-primary)] cursor-pointer"
                           >
                             <Shuffle className="h-4 w-4 text-[#D95D39]" />
                             <span>New Random Topic</span>
@@ -834,16 +834,16 @@ export default function TopicsPage() {
                             loadingMode !== null ||
                             (isCustomSelected && !customTitle.trim())
                           }
-                          className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] px-4 py-2.5 text-sm font-bold text-[#1E1B18] cursor-pointer"
+                          className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--paper-card)] px-4 py-2.5 text-sm font-bold text-[var(--ink-primary)] cursor-pointer"
                         >
                           {loadingMode === "resources" ? (
                             <>
-                              <Loader2 className="h-4 w-4 animate-spin text-[#3D5A80]" />
+                              <Loader2 className="h-4 w-4 animate-spin text-[#3D5A80] dark:text-[#93B4DC]" />
                               <span>Generating Study Brief...</span>
                             </>
                           ) : (
                             <>
-                              <BookOpen className="h-4 w-4 text-[#3D5A80]" />
+                              <BookOpen className="h-4 w-4 text-[#3D5A80] dark:text-[#93B4DC]" />
                               <span>Find Resources</span>
                             </>
                           )}
@@ -876,14 +876,14 @@ export default function TopicsPage() {
 
                     {/* Right Quick Info Cutout */}
                     {activeTopic.expectedKeyPoints.length > 0 && (
-                      <div className="w-full lg:w-72 shrink-0 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#F1E9DC] p-4 space-y-2.5">
-                        <div className="text-xs font-bold uppercase tracking-wider text-[#575049]">
+                      <div className="w-full lg:w-72 shrink-0 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-kraft)] p-4 space-y-2.5">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[var(--ink-body)]">
                           Points To Cover
                         </div>
-                        <ul className="space-y-1.5 text-xs sm:text-sm text-[#1E1B18]">
+                        <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--ink-primary)]">
                           {activeTopic.expectedKeyPoints.slice(0, 4).map((pt, idx) => (
                             <li key={idx} className="flex items-start gap-2">
-                              <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#3A7D5C]" />
+                              <Check className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#3A7D5C] dark:text-[#7AD1A3]" />
                               <span>{pt}</span>
                             </li>
                           ))}
@@ -894,10 +894,10 @@ export default function TopicsPage() {
 
                   {/* Study Brief Drawer */}
                   {studyBrief && (
-                    <div className="mt-6 pt-6 border-t-[1.5px] border-dashed border-[#D8CBB8] space-y-5">
+                    <div className="mt-6 pt-6 border-t-[1.5px] border-dashed border-[var(--border-warm)] space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
-                          <BookOpen className="h-4.5 w-4.5 text-[#3D5A80]" />
+                        <h3 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
+                          <BookOpen className="h-4.5 w-4.5 text-[#3D5A80] dark:text-[#93B4DC]" />
                           Study Brief
                         </h3>
                         <div className="flex flex-wrap items-center gap-2">
@@ -917,44 +917,44 @@ export default function TopicsPage() {
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 space-y-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#3D5A80]">
+                        <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#3D5A80] dark:text-[#93B4DC]">
                             Core Concept
                           </div>
-                          <p className="text-sm text-[#1E1B18] leading-relaxed">
+                          <p className="text-sm text-[var(--ink-primary)] leading-relaxed">
                             {studyBrief.coreConcept}
                           </p>
                         </div>
 
-                        <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 space-y-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#B57414] flex items-center gap-1.5">
+                        <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#B57414] dark:text-[#F0BA65] flex items-center gap-1.5">
                             <Lightbulb className="h-3.5 w-3.5" />
                             Real-World Analogy
                           </div>
-                          <p className="text-sm text-[#1E1B18] leading-relaxed">
+                          <p className="text-sm text-[var(--ink-primary)] leading-relaxed">
                             {studyBrief.analogy}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FFFFFF] p-4 space-y-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#3A7D5C]">
+                        <div className="rounded-xl border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-card)] p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#3A7D5C] dark:text-[#7AD1A3]">
                             Key Sub-Topics to Cover
                           </div>
-                          <ul className="space-y-1.5 text-sm text-[#1E1B18] list-disc pl-5">
+                          <ul className="space-y-1.5 text-sm text-[var(--ink-primary)] list-disc pl-5">
                             {studyBrief.keySubTopics.map((pt, i) => (
                               <li key={i}>{pt}</li>
                             ))}
                           </ul>
                         </div>
 
-                        <div className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FFFFFF] p-4 space-y-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#575049] flex items-center gap-1.5">
+                        <div className="rounded-xl border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-card)] p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] flex items-center gap-1.5">
                             <Compass className="h-3.5 w-3.5" />
                             Recommended Reading Angles
                           </div>
-                          <ul className="space-y-1.5 text-sm text-[#575049] list-disc pl-5">
+                          <ul className="space-y-1.5 text-sm text-[var(--ink-body)] list-disc pl-5">
                             {studyBrief.readingAngles.map((ang, i) => (
                               <li key={i}>{ang}</li>
                             ))}

@@ -177,7 +177,7 @@ export default function ReportPage() {
     return (
       <div className="min-h-screen flex flex-col">
         <TopNav step={4} />
-        <div className="flex-1 flex items-center justify-center text-[#575049]">
+        <div className="flex-1 flex items-center justify-center text-[var(--ink-body)]">
           Loading your Papercut Scorecard...
         </div>
       </div>
@@ -190,10 +190,10 @@ export default function ReportPage() {
         <TopNav step={4} />
         <main className="mx-auto max-w-3xl px-4 py-12 text-center space-y-4">
           <PaperCard padding="lg" className="space-y-4">
-            <h1 className="font-display text-2xl font-bold text-[#1E1B18]">
+            <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
               Report not found
             </h1>
-            <p className="text-sm text-[#575049]">
+            <p className="text-sm text-[var(--ink-body)]">
               This scorecard may have been cleared from local browser storage.
             </p>
             <Link
@@ -246,19 +246,19 @@ export default function ReportPage() {
                     : ""}
                 </CutoutBadge>
               )}
-              <span className="text-xs font-mono-num text-[#575049]">
+              <span className="text-xs font-mono-num text-[var(--ink-body)]">
                 {scorecard.acoustic.durationSeconds}s · {scorecard.acoustic.wpm} WPM ·{" "}
                 {scorecard.acoustic.silenceCount} pauses
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1B18] break-words">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] break-words">
               {scorecard.topicTitle}
             </h1>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 self-start md:self-center shrink-0">
-            <div className="inline-flex items-center gap-1 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-1">
-              <Languages className="h-3.5 w-3.5 text-[#3D5A80] ml-1.5 mr-0.5 shrink-0" />
+            <div className="inline-flex items-center gap-1 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-1">
+              <Languages className="h-3.5 w-3.5 text-[#3D5A80] dark:text-[#93B4DC] ml-1.5 mr-0.5 shrink-0" />
               {REPORT_LANG_OPTIONS.map((opt) => (
                 <button
                   key={opt.code}
@@ -268,14 +268,14 @@ export default function ReportPage() {
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60 ${
                     viewLang === opt.code
                       ? "bg-[#3D5A80] text-white"
-                      : "text-[#575049] hover:text-[#1E1B18]"
+                      : "text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {opt.label}
                 </button>
               ))}
               {translating && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3D5A80] mx-1" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3D5A80] dark:text-[#93B4DC] mx-1" />
               )}
             </div>
 
@@ -291,7 +291,7 @@ export default function ReportPage() {
         </section>
 
         {translateError && (
-          <div className="rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-2.5 text-xs font-medium text-[#A83E1E]">
+          <div className="rounded-xl border-[1.5px] border-[#D95D39] bg-[#D95D39]/10 px-4 py-2.5 text-xs font-medium text-[#A83E1E] dark:text-[#F29479]">
             {translateError}
           </div>
         )}
@@ -325,7 +325,7 @@ export default function ReportPage() {
           <ScoreDial
             label="Overall Readiness"
             score={scorecard.scores.overallReadiness}
-            accent="#1E1B18"
+            accent="var(--ink-primary)"
             subtitle="Composite score"
             className="col-span-2 sm:col-span-1"
           />
@@ -351,7 +351,7 @@ export default function ReportPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <PaperCard className="lg:col-span-7 space-y-3" padding="md">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                 Session Replay
               </h2>
               <div className="flex items-center gap-1.5">
@@ -371,19 +371,19 @@ export default function ReportPage() {
                 controls
                 className={
                   scorecard.screenMode === "laptop"
-                    ? "w-full aspect-video rounded-xl border-[1.5px] border-[#1E1B18] bg-[#1E1B18]"
-                    : "mx-auto aspect-[9/16] max-h-[420px] sm:max-h-[500px] max-w-full w-auto rounded-xl border-[1.5px] border-[#1E1B18] bg-[#1E1B18]"
+                    ? "w-full aspect-video rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[#1E1B18]"
+                    : "mx-auto aspect-[9/16] max-h-[420px] sm:max-h-[500px] max-w-full w-auto rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[#1E1B18]"
                 }
               />
             ) : (
-              <div className="w-full aspect-video rounded-xl border-[1.5px] border-dashed border-[#D8CBB8] bg-[#FAF6F0] flex flex-col items-center justify-center text-center p-6 space-y-2">
-                <VideoOff className="h-8 w-8 text-[#8A8177]" />
-                <div className="text-sm font-semibold text-[#1E1B18]">
+              <div className="w-full aspect-video rounded-xl border-[1.5px] border-dashed border-[var(--border-warm)] bg-[var(--paper-canvas)] flex flex-col items-center justify-center text-center p-6 space-y-2">
+                <VideoOff className="h-8 w-8 text-[var(--ink-muted)]" />
+                <div className="text-sm font-semibold text-[var(--ink-primary)]">
                   {scorecard.isDemo
                     ? "Sample Demo Report (No local video recorded)"
                     : "Video replay not found in local IndexedDB"}
                 </div>
-                <p className="text-xs text-[#575049] max-w-sm">
+                <p className="text-xs text-[var(--ink-body)] max-w-sm">
                   Record your own take in the Studio to watch your portrait or
                   landscape video replay right here.
                 </p>
@@ -392,7 +392,7 @@ export default function ReportPage() {
           </PaperCard>
 
           <PaperCard className="lg:col-span-5 space-y-4" padding="md">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
               <Sparkles className="h-4.5 w-4.5 text-[#D95D39]" />
               Top 3 Fixes for Next Take
             </h2>
@@ -400,7 +400,7 @@ export default function ReportPage() {
               {displayImprovements.map((tip, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-3 rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-3.5 text-sm text-[#1E1B18]"
+                  className="flex items-start gap-3 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-3.5 text-sm text-[var(--ink-primary)]"
                 >
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D95D39] text-xs font-bold text-white font-mono-num">
                     {i + 1}
@@ -415,23 +415,23 @@ export default function ReportPage() {
         {/* What You Spoke (Prominent Verbatim Transcript) */}
         <PaperCard padding="md" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
               <FileText className="h-4.5 w-4.5 text-[#D95D39]" />
               What You Spoke
             </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num text-[#575049]">
-              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num text-[var(--ink-body)]">
+              <span className="rounded-lg border border-[var(--border-warm)] bg-[var(--paper-canvas)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]">
                 {scorecard.transcript.split(/\s+/).filter(Boolean).length} words
               </span>
-              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+              <span className="rounded-lg border border-[var(--border-warm)] bg-[var(--paper-canvas)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]">
                 {scorecard.acoustic.wpm} WPM
               </span>
-              <span className="rounded-lg border border-[#D8CBB8] bg-[#FAF6F0] px-2.5 py-1 font-semibold text-[#1E1B18]">
+              <span className="rounded-lg border border-[var(--border-warm)] bg-[var(--paper-canvas)] px-2.5 py-1 font-semibold text-[var(--ink-primary)]">
                 {scorecard.acoustic.durationSeconds}s
               </span>
             </div>
           </div>
-          <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-4 text-sm sm:text-base text-[#1E1B18] leading-relaxed">
+          <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-4 text-sm sm:text-base text-[var(--ink-primary)] leading-relaxed">
             {displayTranscript}
           </div>
         </PaperCard>
@@ -439,11 +439,11 @@ export default function ReportPage() {
         {/* Delivery & Prosody Benchmarks */}
         <PaperCard padding="md" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
-              <Activity className="h-4.5 w-4.5 text-[#3D5A80]" />
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
+              <Activity className="h-4.5 w-4.5 text-[#3D5A80] dark:text-[#93B4DC]" />
               Delivery &amp; Prosody Benchmarks
             </h2>
-            <span className="text-[11px] font-medium text-[#575049]">
+            <span className="text-[11px] font-medium text-[var(--ink-body)]">
               Semitone-normalized pitch · Pause buckets · Filler &amp; dynamic range
             </span>
           </div>
@@ -461,7 +461,7 @@ export default function ReportPage() {
           scorecard.closingAnalysis ||
           scorecard.rhetoric) && (
           <PaperCard padding="md" className="space-y-4">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
               <Compass className="h-4.5 w-4.5 text-[#D95D39]" />
               Throughline, Hook, Structure &amp; Rhetoric
             </h2>
@@ -479,8 +479,8 @@ export default function ReportPage() {
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <PaperCard padding="md" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
-                <CheckSquare className="h-4.5 w-4.5 text-[#3A7D5C]" />
+              <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
+                <CheckSquare className="h-4.5 w-4.5 text-[#3A7D5C] dark:text-[#7AD1A3]" />
                 Topic Understanding & Coverage
               </h2>
               {scorecard.topicEvaluation && (
@@ -491,16 +491,16 @@ export default function ReportPage() {
             </div>
 
             {scorecard.topicEvaluation && (
-              <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-3.5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3A7D5C]">
+              <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-3.5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3A7D5C] dark:text-[#7AD1A3]">
                   <Brain className="h-4 w-4 shrink-0" />
                   <span>{scorecard.topicEvaluation.onTopicVerdict}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[var(--ink-primary)] leading-relaxed">
                   {scorecard.topicEvaluation.conceptualAccuracy}
                 </p>
                 {scorecard.topicEvaluation.offTopicOrBuzzwordWarning && (
-                  <div className="flex items-start gap-2 rounded-lg border border-[#D95D39]/50 bg-[#D95D39]/10 px-3 py-2 text-xs text-[#A83E1E]">
+                  <div className="flex items-start gap-2 rounded-lg border border-[#D95D39]/50 bg-[#D95D39]/10 px-3 py-2 text-xs text-[#A83E1E] dark:text-[#F29479]">
                     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>
                       {scorecard.topicEvaluation.offTopicOrBuzzwordWarning}
@@ -518,7 +518,7 @@ export default function ReportPage() {
           </PaperCard>
 
           <PaperCard padding="md" className="space-y-4">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
               <Gauge className="h-4.5 w-4.5 text-[#E09F3E]" />
               Point Framing & Narrative Flow
             </h2>
@@ -531,12 +531,12 @@ export default function ReportPage() {
               ].map((block) => (
                 <div
                   key={block.label}
-                  className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] p-3.5 space-y-1"
+                  className="rounded-xl border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-canvas)] p-3.5 space-y-1"
                 >
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#575049]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-body)]">
                     {block.label}
                   </div>
-                  <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-primary)] leading-relaxed">
                     {block.text}
                   </p>
                 </div>
@@ -547,8 +547,8 @@ export default function ReportPage() {
 
         {/* Grammar & Clarity Rewrites */}
         <PaperCard padding="md" className="space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#1E1B18] flex items-center gap-2">
-            <MessageSquareQuote className="h-4.5 w-4.5 text-[#3D5A80]" />
+          <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
+            <MessageSquareQuote className="h-4.5 w-4.5 text-[#3D5A80] dark:text-[#93B4DC]" />
             Grammar, Fillers & Phrasing Rewrites
           </h2>
           <GrammarDiff
@@ -561,7 +561,7 @@ export default function ReportPage() {
         {/* Sarvam Prism Calibrated Rubric */}
         <PaperCard padding="md" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
               Sarvam Prism Calibrated Rubric
             </h2>
             <CutoutBadge tone={scorecard.prismSource === "sarvam-prism" ? "sage" : "kraft"}>
@@ -574,22 +574,22 @@ export default function ReportPage() {
             {scorecard.prismRubric.map((row) => (
               <div
                 key={row.dimension}
-                className="rounded-xl border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] p-3.5 space-y-1"
+                className="rounded-xl border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-canvas)] p-3.5 space-y-1"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                  <span className="font-display text-sm font-bold text-[#1E1B18]">
+                  <span className="font-display text-sm font-bold text-[var(--ink-primary)]">
                     {row.dimension}
                   </span>
                   <div className="flex items-center gap-2 font-mono-num text-xs">
-                    <span className="font-bold text-[#3A7D5C]">
+                    <span className="font-bold text-[#3A7D5C] dark:text-[#7AD1A3]">
                       {row.score}/100
                     </span>
-                    <span className="text-[#575049]">
+                    <span className="text-[var(--ink-body)]">
                       ({Math.round(row.confidence * 100)}% conf)
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-[#575049]">{row.rationale}</p>
+                <p className="text-xs text-[var(--ink-body)]">{row.rationale}</p>
               </div>
             ))}
           </div>

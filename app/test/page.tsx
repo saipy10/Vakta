@@ -276,7 +276,7 @@ export default function TestScreenPage() {
   const renderStatusBadge = (status: SpeechTestDimension["status"]) => {
     if (status === "strong") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#1E1B18] bg-[#E8F3EC] px-2.5 py-0.5 text-xs font-bold text-[#275A40]">
+        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[#E8F3EC] dark:bg-[#3A7D5C]/20 px-2.5 py-0.5 text-xs font-bold text-[#275A40] dark:text-[#7AD1A3]">
           <CheckCircle2 className="h-3.5 w-3.5" />
           Strong
         </span>
@@ -284,14 +284,14 @@ export default function TestScreenPage() {
     }
     if (status === "critical") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#1E1B18] bg-[#FCE8E6] px-2.5 py-0.5 text-xs font-bold text-[#A5281B]">
+        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[#FCE8E6] dark:bg-[#D95D39]/20 px-2.5 py-0.5 text-xs font-bold text-[#A5281B] dark:text-[#F29479]">
           <XCircle className="h-3.5 w-3.5" />
           Needs Focus
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#1E1B18] bg-[#FDF3DC] px-2.5 py-0.5 text-xs font-bold text-[#8A5A00]">
+      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[#FDF3DC] dark:bg-[#E09F3E]/20 px-2.5 py-0.5 text-xs font-bold text-[#8A5A00] dark:text-[#F0BA65]">
         <AlertTriangle className="h-3.5 w-3.5" />
         Needs Work
       </span>
@@ -307,7 +307,7 @@ export default function TestScreenPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#575049] hover:text-[#1E1B18]"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
@@ -332,10 +332,10 @@ export default function TestScreenPage() {
                   className={clsx(
                     "rounded-full border-[1.5px] px-3 py-1 transition-colors",
                     active
-                      ? "border-[#1E1B18] bg-[#D95D39] text-white shadow-[2px_2px_0px_#1E1B18]"
+                      ? "border-[var(--ink-outline)] bg-[#D95D39] text-white shadow-[2px_2px_0px_var(--shadow-hard)]"
                       : done
-                      ? "border-[#1E1B18] bg-[#3A7D5C] text-white"
-                      : "border-[#D8CBB8] bg-[#F1E9DC] text-[#575049]"
+                      ? "border-[var(--ink-outline)] bg-[#3A7D5C] text-white"
+                      : "border-[var(--border-warm)] bg-[var(--paper-kraft)] text-[var(--ink-body)]"
                   )}
                 >
                   {s.label}
@@ -353,10 +353,10 @@ export default function TestScreenPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Quick Speaking Diagnostic
               </CutoutBadge>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#1E1B18]">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink-primary)]">
                 Who is your audience?
               </h1>
-              <p className="text-sm sm:text-base text-[#575049]">
+              <p className="text-sm sm:text-base text-[var(--ink-body)]">
                 We&apos;ll rate your speech for monotony, opening hooks,
                 throughlines, and voice modulation based on who is listening.
               </p>
@@ -378,25 +378,25 @@ export default function TestScreenPage() {
                     className={clsx(
                       "flex items-start gap-3 rounded-xl border-[1.5px] p-4 text-left transition-all cursor-pointer",
                       isSelected
-                        ? "border-[#1E1B18] bg-[#FDF0EB] shadow-[3px_3px_0px_#1E1B18]"
-                        : "border-[#D8CBB8] bg-[#FAF6F0] hover:border-[#1E1B18]"
+                        ? "border-[var(--ink-outline)] bg-[#FDF0EB] dark:bg-[#D95D39]/15 shadow-[3px_3px_0px_var(--shadow-hard)]"
+                        : "border-[var(--border-warm)] bg-[var(--paper-canvas)] hover:border-[var(--ink-outline)]"
                     )}
                   >
                     <div
                       className={clsx(
-                        "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[#1E1B18]",
+                        "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[var(--ink-outline)]",
                         isSelected
                           ? "bg-[#D95D39] text-white"
-                          : "bg-white text-[#1E1B18]"
+                          : "bg-[var(--paper-card)] text-[var(--ink-primary)]"
                       )}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="font-bold text-sm text-[#1E1B18]">
+                      <p className="font-bold text-sm text-[var(--ink-primary)]">
                         {opt.label}
                       </p>
-                      <p className="text-xs text-[#575049] mt-0.5">
+                      <p className="text-xs text-[var(--ink-body)] mt-0.5">
                         {opt.description}
                       </p>
                     </div>
@@ -404,10 +404,10 @@ export default function TestScreenPage() {
                 );
               })}
 
-              <div className="rounded-xl border-[1.5px] border-dashed border-[#1E1B18] bg-white p-4 flex flex-col justify-center gap-2">
+              <div className="rounded-xl border-[1.5px] border-dashed border-[var(--ink-outline)] bg-[var(--paper-card)] p-4 flex flex-col justify-center gap-2">
                 <label
                   htmlFor="custom-audience"
-                  className="text-xs font-bold uppercase tracking-wider text-[#575049]"
+                  className="text-xs font-bold uppercase tracking-wider text-[var(--ink-body)]"
                 >
                   Or describe a custom audience
                 </label>
@@ -417,7 +417,7 @@ export default function TestScreenPage() {
                   value={customAudience}
                   onChange={(e) => setCustomAudience(e.target.value)}
                   placeholder="e.g. Board of directors, Wedding guests..."
-                  className="w-full rounded-lg border-[1.5px] border-[#D8CBB8] bg-[#FAF6F0] px-3 py-2 text-sm text-[#1E1B18] placeholder:text-[#8A8075] focus:border-[#1E1B18] focus:outline-none"
+                  className="w-full rounded-lg border-[1.5px] border-[var(--border-warm)] bg-[var(--paper-canvas)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-outline)] focus:outline-none"
                 />
               </div>
             </div>
@@ -443,13 +443,13 @@ export default function TestScreenPage() {
                 <Users className="h-3.5 w-3.5" />
                 Audience: {effectiveAudience}
               </CutoutBadge>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#1E1B18]">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink-primary)]">
                 Share a speech clip
               </h1>
-              <p className="text-sm sm:text-base text-[#575049]">
+              <p className="text-sm sm:text-base text-[var(--ink-body)]">
                 Record 15–90 seconds right here or upload an audio file. Speak
                 naturally as you would to{" "}
-                <span className="font-semibold text-[#1E1B18]">
+                <span className="font-semibold text-[var(--ink-primary)]">
                   {effectiveAudience}
                 </span>
                 .
@@ -457,20 +457,20 @@ export default function TestScreenPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl border-[1.5px] border-[#A5281B] bg-[#FCE8E6] px-4 py-3 text-sm font-medium text-[#A5281B]">
+              <div className="rounded-xl border-[1.5px] border-[#A5281B] dark:border-[#D95D39] bg-[#FCE8E6] dark:bg-[#D95D39]/15 px-4 py-3 text-sm font-medium text-[#A5281B] dark:text-[#F29479]">
                 {error}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Record Live */}
-              <div className="rounded-2xl border-[1.5px] border-[#1E1B18] bg-[#FAF6F0] p-5 flex flex-col items-center text-center gap-4">
+              <div className="rounded-2xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-5 flex flex-col items-center text-center gap-4">
                 <div
                   className={clsx(
-                    "flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[#1E1B18] transition-all",
+                    "flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[var(--ink-outline)] transition-all",
                     isRecording
                       ? "bg-[#D95D39] text-white scale-105 shadow-[0_0_0_6px_rgba(217,93,57,0.2)]"
-                      : "bg-white text-[#1E1B18] shadow-[3px_3px_0px_#1E1B18]"
+                      : "bg-[var(--paper-card)] text-[var(--ink-primary)] shadow-[3px_3px_0px_var(--shadow-hard)]"
                   )}
                 >
                   {isRecording ? (
@@ -481,12 +481,12 @@ export default function TestScreenPage() {
                 </div>
 
                 <div>
-                  <p className="font-bold text-[#1E1B18]">
+                  <p className="font-bold text-[var(--ink-primary)]">
                     {isRecording
                       ? `Recording · ${formatSeconds(recordSeconds)}`
                       : "Record live audio"}
                   </p>
-                  <p className="text-xs text-[#575049] mt-1">
+                  <p className="text-xs text-[var(--ink-body)] mt-1">
                     {isRecording
                       ? "Speak clearly, then click stop."
                       : "Use your mic for instant pitch & modulation tracking."}
@@ -494,7 +494,7 @@ export default function TestScreenPage() {
                 </div>
 
                 {isRecording && (
-                  <div className="w-full h-2.5 rounded-full border border-[#1E1B18] bg-white overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full border border-[var(--ink-outline)] bg-[var(--paper-card)] overflow-hidden">
                     <div
                       className="h-full bg-[#D95D39] transition-all duration-100"
                       style={{ width: `${Math.max(8, liveLevel)}%` }}
@@ -506,7 +506,7 @@ export default function TestScreenPage() {
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="paper-btn inline-flex items-center gap-2 rounded-xl bg-[#1E1B18] px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
+                    className="paper-btn inline-flex items-center gap-2 rounded-xl bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-bold text-[var(--paper-canvas)] cursor-pointer"
                   >
                     <Square className="h-4 w-4 fill-current" />
                     Stop Recording
@@ -524,13 +524,13 @@ export default function TestScreenPage() {
               </div>
 
               {/* Upload File */}
-              <div className="rounded-2xl border-[1.5px] border-dashed border-[#1E1B18] bg-white p-5 flex flex-col items-center justify-center text-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[#1E1B18] bg-[#FAF6F0] text-[#3D5A80] shadow-[3px_3px_0px_#1E1B18]">
+              <div className="rounded-2xl border-[1.5px] border-dashed border-[var(--ink-outline)] bg-[var(--paper-card)] p-5 flex flex-col items-center justify-center text-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] text-[#3D5A80] dark:text-[#93B4DC] shadow-[3px_3px_0px_var(--shadow-hard)]">
                   <Upload className="h-7 w-7" />
                 </div>
                 <div>
-                  <p className="font-bold text-[#1E1B18]">Upload audio file</p>
-                  <p className="text-xs text-[#575049] mt-1">
+                  <p className="font-bold text-[var(--ink-primary)]">Upload audio file</p>
+                  <p className="text-xs text-[var(--ink-body)] mt-1">
                     Supports MP3, WAV, M4A, WebM, or OGG.
                   </p>
                 </div>
@@ -553,8 +553,8 @@ export default function TestScreenPage() {
             </div>
 
             {audioUrl && !isRecording && (
-              <div className="rounded-xl border-[1.5px] border-[#1E1B18] bg-[#E8F3EC] p-4 space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-[#275A40]">
+              <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[#E8F3EC] dark:bg-[#3A7D5C]/15 p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[#275A40] dark:text-[#7AD1A3]">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     Ready to analyze: {audioName}
@@ -568,7 +568,7 @@ export default function TestScreenPage() {
               <button
                 type="button"
                 onClick={() => setStep("audience")}
-                className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#1E1B18] bg-white px-5 py-2.5 text-sm font-bold text-[#1E1B18] hover:bg-[#F1E9DC] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-5 py-2.5 text-sm font-bold text-[var(--ink-primary)] hover:bg-[var(--paper-kraft)] cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Change Audience
@@ -595,13 +595,13 @@ export default function TestScreenPage() {
             padding="lg"
             className="text-center py-14 space-y-4"
           >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[#1E1B18] bg-[#FDF0EB] shadow-[4px_4px_0px_#1E1B18]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-[2px] border-[var(--ink-outline)] bg-[#FDF0EB] dark:bg-[#D95D39]/20 shadow-[4px_4px_0px_var(--shadow-hard)]">
               <Loader2 className="h-8 w-8 animate-spin text-[#D95D39]" />
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1B18]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
               Listening &amp; rating for {effectiveAudience}…
             </h2>
-            <p className="mx-auto max-w-md text-sm text-[#575049]">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-body)]">
               Transcribing with Sarvam Saaras and checking monotony, opening
               hooks, throughlines, and voice modulation.
             </p>
@@ -619,26 +619,26 @@ export default function TestScreenPage() {
                     <Users className="h-3.5 w-3.5" />
                     Rated for: {result.audience}
                   </CutoutBadge>
-                  <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#1E1B18]">
+                  <h1 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink-primary)]">
                     {result.band} Speaker
                   </h1>
-                  <p className="text-sm sm:text-base text-[#575049] max-w-xl">
+                  <p className="text-sm sm:text-base text-[var(--ink-body)] max-w-xl">
                     {result.summaryVerdict}
                   </p>
                 </div>
 
-                <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-2xl border-[2px] border-[#1E1B18] bg-[#FAF6F0] shadow-[4px_4px_0px_#1E1B18]">
+                <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-2xl border-[2px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] shadow-[4px_4px_0px_var(--shadow-hard)]">
                   <span className="font-display text-3xl font-bold text-[#D95D39] font-mono-num">
                     {result.overallScore}
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#575049]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-body)]">
                     / 100
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border-[1.5px] border-dashed border-[#D8CBB8] bg-[#FAF6F0] p-4 text-sm text-[#1E1B18]">
-                <span className="font-bold text-[#3D5A80]">
+              <div className="rounded-xl border-[1.5px] border-dashed border-[var(--border-warm)] bg-[var(--paper-canvas)] p-4 text-sm text-[var(--ink-primary)]">
+                <span className="font-bold text-[#3D5A80] dark:text-[#93B4DC]">
                   Audience Fit:
                 </span>{" "}
                 {result.audienceFitNote}
@@ -648,30 +648,30 @@ export default function TestScreenPage() {
               <div className="flex flex-wrap gap-2">
                 <span
                   className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#1E1B18] px-3 py-1 text-xs font-bold",
+                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] px-3 py-1 text-xs font-bold",
                     result.isMonotonous
-                      ? "bg-[#FCE8E6] text-[#A5281B]"
-                      : "bg-[#E8F3EC] text-[#275A40]"
+                      ? "bg-[#FCE8E6] dark:bg-[#D95D39]/20 text-[#A5281B] dark:text-[#F29479]"
+                      : "bg-[#E8F3EC] dark:bg-[#3A7D5C]/20 text-[#275A40] dark:text-[#7AD1A3]"
                   )}
                 >
                   {result.isMonotonous ? "Sounds Monotonous" : "Not Monotonous"}
                 </span>
                 <span
                   className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#1E1B18] px-3 py-1 text-xs font-bold",
+                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] px-3 py-1 text-xs font-bold",
                     result.needsBetterHook
-                      ? "bg-[#FDF3DC] text-[#8A5A00]"
-                      : "bg-[#E8F3EC] text-[#275A40]"
+                      ? "bg-[#FDF3DC] dark:bg-[#E09F3E]/20 text-[#8A5A00] dark:text-[#F0BA65]"
+                      : "bg-[#E8F3EC] dark:bg-[#3A7D5C]/20 text-[#275A40] dark:text-[#7AD1A3]"
                   )}
                 >
                   {result.needsBetterHook ? "Needs Better Hook" : "Strong Hook"}
                 </span>
                 <span
                   className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#1E1B18] px-3 py-1 text-xs font-bold",
+                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] px-3 py-1 text-xs font-bold",
                     result.needsThroughline
-                      ? "bg-[#FDF3DC] text-[#8A5A00]"
-                      : "bg-[#E8F3EC] text-[#275A40]"
+                      ? "bg-[#FDF3DC] dark:bg-[#E09F3E]/20 text-[#8A5A00] dark:text-[#F0BA65]"
+                      : "bg-[#E8F3EC] dark:bg-[#3A7D5C]/20 text-[#275A40] dark:text-[#7AD1A3]"
                   )}
                 >
                   {result.needsThroughline
@@ -680,10 +680,10 @@ export default function TestScreenPage() {
                 </span>
                 <span
                   className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#1E1B18] px-3 py-1 text-xs font-bold",
+                    "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink-outline)] px-3 py-1 text-xs font-bold",
                     result.needsModulation
-                      ? "bg-[#FCE8E6] text-[#A5281B]"
-                      : "bg-[#E8F3EC] text-[#275A40]"
+                      ? "bg-[#FCE8E6] dark:bg-[#D95D39]/20 text-[#A5281B] dark:text-[#F29479]"
+                      : "bg-[#E8F3EC] dark:bg-[#3A7D5C]/20 text-[#275A40] dark:text-[#7AD1A3]"
                   )}
                 >
                   {result.needsModulation
@@ -704,24 +704,24 @@ export default function TestScreenPage() {
                 <PaperCard key={key} padding="md" className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#1E1B18] bg-[#FAF6F0]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)]">
                         <Icon className="h-4 w-4 text-[#D95D39]" />
                       </div>
-                      <span className="font-bold text-sm text-[#1E1B18]">
+                      <span className="font-bold text-sm text-[var(--ink-primary)]">
                         {data.label}
                       </span>
                     </div>
                     {renderStatusBadge(data.status)}
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-display text-lg font-bold text-[#1E1B18]">
+                    <p className="font-display text-lg font-bold text-[var(--ink-primary)]">
                       {data.headline}
                     </p>
-                    <span className="font-mono-num text-sm font-bold text-[#575049]">
+                    <span className="font-mono-num text-sm font-bold text-[var(--ink-body)]">
                       {data.score}/100
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#575049] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-body)] leading-relaxed">
                     {data.detail}
                   </p>
                 </PaperCard>
@@ -731,10 +731,10 @@ export default function TestScreenPage() {
             {/* Actionable Tips + Transcript */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <PaperCard padding="md" className="space-y-3">
-                <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+                <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                   Top Fixes to Try Next
                 </h2>
-                <ul className="space-y-2.5 text-sm text-[#575049]">
+                <ul className="space-y-2.5 text-sm text-[var(--ink-body)]">
                   {result.actionableTips.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2.5">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#1E1B18] bg-[#E09F3E] text-[11px] font-bold text-[#1E1B18]">
@@ -748,14 +748,14 @@ export default function TestScreenPage() {
 
               <PaperCard padding="md" className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#1E1B18]">
+                  <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                     What We Heard
                   </h2>
-                  <span className="text-xs font-mono-num font-bold text-[#575049]">
+                  <span className="text-xs font-mono-num font-bold text-[var(--ink-body)]">
                     {result.acoustic.wpm} WPM · {result.acoustic.durationSeconds}s
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#575049] leading-relaxed max-h-40 overflow-y-auto rounded-lg border border-dashed border-[#D8CBB8] bg-[#FAF6F0] p-3">
+                <p className="text-xs sm:text-sm text-[var(--ink-body)] leading-relaxed max-h-40 overflow-y-auto rounded-lg border border-dashed border-[var(--border-warm)] bg-[var(--paper-canvas)] p-3">
                   {result.transcript}
                 </p>
               </PaperCard>
@@ -765,7 +765,7 @@ export default function TestScreenPage() {
             <PaperCard
               variant="layered"
               padding="lg"
-              className="bg-[#FDF0EB] text-center space-y-4"
+              className="bg-[#FDF0EB] dark:bg-[#D95D39]/12 text-center space-y-4"
             >
               <div className="flex justify-center">
                 <CutoutBadge tone="terracotta" className="text-xs">
@@ -773,10 +773,10 @@ export default function TestScreenPage() {
                   Build Your Daily Speaking Habit
                 </CutoutBadge>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1B18]">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
                 Ready to fix this in 3 minutes a day?
               </h2>
-              <p className="mx-auto max-w-xl text-sm sm:text-base text-[#575049]">
+              <p className="mx-auto max-w-xl text-sm sm:text-base text-[var(--ink-body)]">
                 {result.habitRecommendation}
               </p>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
@@ -791,7 +791,7 @@ export default function TestScreenPage() {
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="paper-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-sm font-bold text-[#1E1B18] cursor-pointer"
+                  className="paper-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--paper-card)] px-6 py-4 text-sm font-bold text-[var(--ink-primary)] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Retake Test</span>

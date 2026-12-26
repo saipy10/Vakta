@@ -56,16 +56,16 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
             title={`${streak} ${streak === 1 ? "day" : "days"} speaking streak`}
             aria-label={`${streak} ${streak === 1 ? "day" : "days"} speaking streak`}
             className={clsx(
-              "inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#1E1B18] px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors",
+              "inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[var(--ink-outline)] px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors",
               streak > 0
-                ? "bg-[#FDF0EB] text-[#B84323] hover:bg-[#F9DDD2]"
-                : "bg-[#FFFFFF] text-[#575049] hover:bg-[#F1E9DC]"
+                ? "bg-[#FDF0EB] dark:bg-[#D95D39]/20 text-[#B84323] dark:text-[#F29479] hover:bg-[#F9DDD2] dark:hover:bg-[#D95D39]/30"
+                : "bg-[var(--paper-card)] text-[var(--ink-body)] hover:bg-[var(--paper-kraft)]"
             )}
           >
             <Flame
               className={clsx(
                 "h-3.5 w-3.5 shrink-0",
-                streak > 0 ? "text-[#D95D39] fill-[#D95D39]" : "text-[#8A8075]"
+                streak > 0 ? "text-[#D95D39] fill-[#D95D39]" : "text-[var(--ink-muted)]"
               )}
             />
             <span className="font-mono-num">{streak}</span>
@@ -75,8 +75,8 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
             className={clsx(
               "inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border-[1.5px] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors",
               pathname === "/topics"
-                ? "bg-[#1E1B18] text-[#FAF6F0] border-[#1E1B18]"
-                : "bg-[#FFFFFF] text-[#1E1B18] border-[#1E1B18] hover:bg-[#F1E9DC]"
+                ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)] border-[var(--ink-primary)]"
+                : "bg-[var(--paper-card)] text-[var(--ink-primary)] border-[var(--ink-outline)] hover:bg-[var(--paper-kraft)]"
             )}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -87,8 +87,8 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
             className={clsx(
               "inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border-[1.5px] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors",
               pathname === "/history"
-                ? "bg-[#1E1B18] text-[#FAF6F0] border-[#1E1B18]"
-                : "bg-[#FFFFFF] text-[#1E1B18] border-[#1E1B18] hover:bg-[#F1E9DC]"
+                ? "bg-[var(--ink-primary)] text-[var(--paper-canvas)] border-[var(--ink-primary)]"
+                : "bg-[var(--paper-card)] text-[var(--ink-primary)] border-[var(--ink-outline)] hover:bg-[var(--paper-kraft)]"
             )}
           >
             <History className="h-3.5 w-3.5 shrink-0" />
@@ -98,7 +98,7 @@ export function TopNav({ step = 1, showSteps = true }: TopNavProps) {
       </div>
 
       {showSteps && (
-        <div className="md:hidden border-t border-dashed border-[#D8CBB8] px-3 py-2 flex justify-center overflow-x-auto no-scrollbar">
+        <div className="md:hidden border-t border-dashed border-[var(--border-warm)] px-3 py-2 flex justify-center overflow-x-auto no-scrollbar">
           <SteppedProgress currentStep={step} />
         </div>
       )}
