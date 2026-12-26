@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:sarvam": "node --env-file=.env test-sarvam.mjs"
+    "test:sarvam": "node --env-file=.env test-sarvam.mjs",
+    "generate:audio": "node --experimental-strip-types --env-file=.env scripts/generate-static-audio.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

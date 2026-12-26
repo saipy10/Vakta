@@ -225,3 +225,201 @@
   0%, 100% { opacity: 0.55; transform: scaleX(1); }
   50% { opacity: 0.78; transform: scaleX(1.06); }
 }
+
+/* ─── Articulated Kabir SVG Animations ─── */
+.kabir-rig-idle {
+  animation: kabir-sway 5.2s ease-in-out infinite;
+}
+.kabir-rig-speak {
+  animation: kabir-speak-rig 1.35s ease-in-out infinite;
+}
+.kabir-rig-listen {
+  animation: kabir-listen-rig 2.6s ease-in-out infinite;
+}
+.kabir-rig-think {
+  animation: kabir-think-rig 3.4s ease-in-out infinite;
+}
+.kabir-rig-happy {
+  animation: kabir-happy-hop 0.95s ease-in-out infinite;
+}
+.kabir-rig-tap {
+  animation: kabir-tap-bounce 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.kabir-upper-idle {
+  animation: kabir-breathe 3.1s ease-in-out infinite;
+}
+.kabir-upper-speak {
+  animation: kabir-speak-body 0.92s ease-in-out infinite;
+}
+.kabir-upper-listen {
+  animation: kabir-listen-body 2.1s ease-in-out infinite;
+}
+.kabir-upper-tap {
+  animation: kabir-upper-pop 0.6s ease-in-out 2;
+}
+
+.kabir-head-idle {
+  animation: kabir-head-idle 4s ease-in-out infinite;
+}
+.kabir-head-speak {
+  animation: kabir-head-speak 0.78s ease-in-out infinite;
+}
+.kabir-head-listen {
+  animation: kabir-head-listen 2.3s ease-in-out infinite;
+}
+.kabir-head-think {
+  animation: kabir-head-think 2.9s ease-in-out infinite;
+}
+.kabir-head-happy {
+  animation: kabir-head-happy 0.95s ease-in-out infinite;
+}
+.kabir-head-tap {
+  animation: kabir-head-nod 0.42s ease-in-out 3;
+}
+
+.kabir-shadow-idle {
+  animation: kabir-shadow-idle 5.2s ease-in-out infinite;
+}
+.kabir-shadow-speak {
+  animation: kabir-shadow-speak 0.92s ease-in-out infinite;
+}
+.kabir-shadow-happy {
+  animation: kabir-shadow-happy 0.95s ease-in-out infinite;
+}
+
+@keyframes kabir-sway {
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  25% { transform: rotate(0.8deg) translateX(3px); }
+  50% { transform: rotate(0deg) translateX(0px); }
+  75% { transform: rotate(-0.85deg) translateX(-3px); }
+}
+
+@keyframes kabir-breathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-5px) scaleY(1.012); }
+}
+
+@keyframes kabir-speak-rig {
+  0%, 100% { transform: translateX(0px) rotate(0deg); }
+  25% { transform: translateX(3.5px) rotate(0.9deg); }
+  50% { transform: translateX(-1px) rotate(-0.3deg); }
+  75% { transform: translateX(-3.5px) rotate(-0.9deg); }
+}
+
+@keyframes kabir-speak-body {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scaleY(1); }
+  30% { transform: translateY(-7px) rotate(1.1deg) scaleY(1.016); }
+  55% { transform: translateY(-2px) rotate(-0.6deg) scaleY(1.005); }
+  80% { transform: translateY(-8px) rotate(-1.2deg) scaleY(1.018); }
+}
+
+@keyframes kabir-listen-rig {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(1.1deg) translateY(2px); }
+}
+
+@keyframes kabir-listen-body {
+  0%, 100% { transform: translateY(0px) rotate(0.5deg); }
+  50% { transform: translateY(-4px) rotate(1.8deg); }
+}
+
+@keyframes kabir-think-rig {
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  50% { transform: rotate(-1.1deg) translateX(-4px); }
+}
+
+@keyframes kabir-happy-hop {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  20% { transform: translateY(-26px) scale(1.015, 0.985); }
+  40% { transform: translateY(0px) scale(1.025, 0.97); }
+  62% { transform: translateY(-13px) scale(1.01, 0.99); }
+  80% { transform: translateY(0px) scale(1, 1); }
+}
+
+@keyframes kabir-tap-bounce {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  30% { transform: translateY(-22px) rotate(-2.2deg) scale(1.02, 0.98); }
+  65% { transform: translateY(2px) rotate(1.6deg) scale(1.015, 0.985); }
+}
+
+@keyframes kabir-upper-pop {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  45% { transform: translateY(-10px) rotate(-2deg); }
+}
+
+@keyframes kabir-head-idle {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  30% { transform: rotate(2.6deg) translateY(-2px); }
+  65% { transform: rotate(-2.2deg) translateY(1px); }
+}
+
+@keyframes kabir-head-speak {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  22% { transform: rotate(3.2deg) translateY(-4px); }
+  48% { transform: rotate(-1.8deg) translateY(2px); }
+  74% { transform: rotate(-3.4deg) translateY(-3px); }
+}
+
+@keyframes kabir-head-listen {
+  0%, 100% { transform: rotate(2.5deg) translateY(1px); }
+  45% { transform: rotate(4.2deg) translateY(5px); }
+  70% { transform: rotate(2deg) translateY(0px); }
+}
+
+@keyframes kabir-head-think {
+  0%, 100% { transform: rotate(-4deg) translateY(0px); }
+  50% { transform: rotate(-7.5deg) translateY(-3px); }
+}
+
+@keyframes kabir-head-happy {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  25% { transform: rotate(4deg) translateY(-5px); }
+  75% { transform: rotate(-4deg) translateY(-3px); }
+}
+
+@keyframes kabir-head-nod {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(7px) rotate(3deg); }
+}
+
+@keyframes kabir-shadow-idle {
+  0%, 100% { transform: scaleX(1); opacity: 0.25; }
+  50% { transform: scaleX(0.94); opacity: 0.2; }
+}
+
+@keyframes kabir-shadow-speak {
+  0%, 100% { transform: scaleX(1); opacity: 0.26; }
+  50% { transform: scaleX(0.91); opacity: 0.19; }
+}
+
+@keyframes kabir-shadow-happy {
+  0%, 100% { transform: scaleX(1); opacity: 0.26; }
+  20% { transform: scaleX(0.76); opacity: 0.14; }
+  40% { transform: scaleX(1.04); opacity: 0.28; }
+  62% { transform: scaleX(0.84); opacity: 0.17; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kabir-rig-idle,
+  .kabir-rig-speak,
+  .kabir-rig-listen,
+  .kabir-rig-think,
+  .kabir-rig-happy,
+  .kabir-rig-tap,
+  .kabir-upper-idle,
+  .kabir-upper-speak,
+  .kabir-upper-listen,
+  .kabir-upper-tap,
+  .kabir-head-idle,
+  .kabir-head-speak,
+  .kabir-head-listen,
+  .kabir-head-think,
+  .kabir-head-happy,
+  .kabir-head-tap,
+  .kabir-shadow-idle,
+  .kabir-shadow-speak,
+  .kabir-shadow-happy {
+    animation: none !important;
+  }
+}

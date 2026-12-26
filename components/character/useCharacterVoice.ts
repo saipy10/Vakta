@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CharacterId } from "@/lib/characters";
+import { getStaticVoiceUrl } from "@/lib/static-audio";
 import type { SpeechLanguage } from "@/lib/types";
 
 interface SpeakOptions {
@@ -128,39 +129,48 @@ export function useCharacterVoice(initialMuted = false) {
       setVoiceError(null);
       setSpeakingCharacterId(characterId);
 
-      const cacheKey = `${characterId}::${languageCode}::${cleaned}`;
-      let base64 = cacheRef.current.get(cacheKey);
+      const staticUrl = getStaticVoiceUrl(characterId, languageCode, cleaned);
+      let audioSrc: string;
 
-      if (!base64) {
-        setIsLoading(true);
-        try {
-          const res = await fetch("/api/coach-audio", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: cleaned, characterId, languageCode }),
-          });
-          const data = await res.json();
-          if (myReqId !== requestIdRef.current) return;
-          if (!res.ok || !data.audioBase64) {
-            throw new Error(data.error || "Voice unavailable");
+      if (staticUrl) {
+        audioSrc = staticUrl;
+      } else {
+        const cacheKey = `${characterId}::${languageCode}::${cleaned}`;
+        let base64 = cacheRef.current.get(cacheKey);
+
+        if (!base64) {
+          setIsLoading(true);
+          try {
+            const res = await fetch("/api/coach-audio", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: cleaned, characterId, languageCode }),
+            });
+            const data = await res.json();
+            if (myReqId !== requestIdRef.current) return;
+            if (!res.ok || !data.audioBase64) {
+              throw new Error(data.error || "Voice unavailable");
+            }
+            base64 = data.audioBase64 as string;
+            cacheRef.current.set(cacheKey, base64);
+          } catch (err) {
+            if (myReqId !== requestIdRef.current) return;
+            setIsLoading(false);
+            setSpeakingCharacterId(null);
+            setVoiceError(
+              err instanceof Error ? err.message : "Could not load voice."
+            );
+            return;
           }
-          base64 = data.audioBase64 as string;
-          cacheRef.current.set(cacheKey, base64);
-        } catch (err) {
-          if (myReqId !== requestIdRef.current) return;
           setIsLoading(false);
-          setSpeakingCharacterId(null);
-          setVoiceError(
-            err instanceof Error ? err.message : "Could not load voice."
-          );
-          return;
         }
-        setIsLoading(false);
+
+        audioSrc = `data:audio/wav;base64,${base64}`;
       }
 
       if (myReqId !== requestIdRef.current) return;
 
-      const audio = new Audio(`data:audio/wav;base64,${base64}`);
+      const audio = new Audio(audioSrc);
       audioRef.current = audio;
 
       audio.onplay = () => {

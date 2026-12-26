@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Volume2, Play, Square, Loader2 } from "lucide-react";
 import { getCharacter, type CharacterId } from "@/lib/characters";
+import { getStaticVoiceUrl } from "@/lib/static-audio";
 import { SpeechLanguage } from "@/lib/types";
 
 interface CoachAudioPlayerProps {
@@ -54,31 +55,41 @@ export function CoachAudioPlayer({
       return;
     }
 
-    let b64 = audioBase64;
-    if (!b64) {
-      setLoading(true);
-      try {
-        const res = await fetch("/api/coach-audio", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: summaryText, languageCode, characterId }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.audioBase64) {
-          throw new Error(data.error || "Could not synthesize coach audio.");
+    const staticUrl = characterId
+      ? getStaticVoiceUrl(characterId, languageCode, summaryText)
+      : null;
+
+    let audioSrc: string;
+    if (staticUrl) {
+      audioSrc = staticUrl;
+    } else {
+      let b64 = audioBase64;
+      if (!b64) {
+        setLoading(true);
+        try {
+          const res = await fetch("/api/coach-audio", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: summaryText, languageCode, characterId }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.audioBase64) {
+            throw new Error(data.error || "Could not synthesize coach audio.");
+          }
+          b64 = data.audioBase64 as string;
+          setAudioBase64(b64);
+          onAudioLoaded?.(b64);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Audio generation failed");
+          setLoading(false);
+          return;
         }
-        b64 = data.audioBase64 as string;
-        setAudioBase64(b64);
-        onAudioLoaded?.(b64);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Audio generation failed");
         setLoading(false);
-        return;
       }
-      setLoading(false);
+      audioSrc = `data:audio/wav;base64,${b64}`;
     }
 
-    const audio = new Audio(`data:audio/wav;base64,${b64}`);
+    const audio = new Audio(audioSrc);
     audioRef.current = audio;
     audio.onended = () => setPlaying(false);
     audio.onerror = () => {

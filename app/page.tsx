@@ -729,13 +729,25 @@ export default function VaktaCharacterHome() {
             {/* Persistent Full-Body Animated Character Column */}
             <div className="relative flex flex-col items-center shrink-0 md:sticky md:top-24">
               <div className="relative">
-                <FullBodyCharacter
-                  key={characterId}
-                  characterId={characterId}
-                  mood={currentMood}
-                  mouthOpen={isVoiceBusyHere ? voice.mouthOpen : 0}
-                  size={stage === "read" ? "md" : "lg"}
-                />
+                {stage === "intro" ? (
+                  <CharacterAvatar
+                    key={`intro-${characterId}`}
+                    characterId={characterId}
+                    mood={currentMood}
+                    mouthOpen={isVoiceBusyHere ? voice.mouthOpen : 0}
+                    size="hero"
+                    showHalo
+                    interactive
+                  />
+                ) : (
+                  <FullBodyCharacter
+                    key={characterId}
+                    characterId={characterId}
+                    mood={currentMood}
+                    mouthOpen={isVoiceBusyHere ? voice.mouthOpen : 0}
+                    size={stage === "read" ? "md" : "lg"}
+                  />
+                )}
 
                 {/* Score medal floating beside full-body character on feedback */}
                 {stage === "feedback" && feedback?.hasClearSpeech && (
