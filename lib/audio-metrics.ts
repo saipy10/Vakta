@@ -387,13 +387,13 @@ export function computeTranscriptMetrics(
   const cleaned = transcript.trim();
   const words = cleaned
     .toLowerCase()
-    .replace(/[^a-z0-9'\s-]/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\u200C\u200D'\s-]/gu, " ")
     .split(/\s+/)
-    .filter(Boolean);
+    .filter((w) => /[\p{L}\p{N}]/u.test(w));
   const wordCount = words.length;
 
   const sentences = cleaned
-    .split(/[.!?]+/)
+    .split(/[.!?।॥]+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
   const sentenceCount = Math.max(1, sentences.length);
