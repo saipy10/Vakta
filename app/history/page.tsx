@@ -8,6 +8,7 @@ import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
 import { CharacterAvatar } from "@/components/character/CharacterAvatar";
 import { VaktaMascot } from "@/components/character/VaktaMascot";
+import { TokenFactoryTip } from "@/components/history/TokenFactoryTip";
 import { getCharacter } from "@/lib/characters";
 import {
   calculateStreakDays,
@@ -194,6 +195,8 @@ export default function HistoryPage() {
             ))}
           </div>
         )}
+
+        <TokenFactoryTip />
       </main>
     </div>
   );
