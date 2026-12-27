@@ -1,6 +1,11 @@
 import { SarvamAIClient, type SarvamAI } from "sarvamai";
 import { DEFAULT_SPEECH_LANGUAGE, isSpeechLanguage } from "./languages";
 import type { SpeechLanguage } from "./types";
+export {
+  buildSrtFromWords,
+  extractKeyterms,
+  splitTranscriptIntoLines,
+} from "./studio-helpers";
 
 let cachedClient: SarvamAIClient | null = null;
 let cachedApiKey: string | null = null;
@@ -133,6 +138,78 @@ export interface TranscribeAudioOptions {
   languageCode?: SarvamAI.SpeechToTextLanguage;
   mode?: SarvamAI.Mode;
   model?: SarvamAI.SpeechToTextBatchModel;
+  /** Up to 50 domain-specific keyterms to bias Saaras v4 recognition. */
+  keyterms?: string[];
+  /** Request word or segment timestamps from Saaras v4. */
+  timestampGranularity?: SarvamAI.TimestampGranularity;
+}
+
+export function toDubbingLanguageCode(
+  raw?: string | null
+): SarvamAI.DubbingLanguage {
+  const normalized = normalizeSpeechLanguage(raw);
+  if (normalized === "od-IN") return "or-IN";
+  return normalized as SarvamAI.DubbingLanguage;
+}
+
+export function toDubbingSourceLanguage(
+  raw?: string | null
+): SarvamAI.DubbingSourceLanguage {
+  if (!raw || raw === "auto") return "auto";
+  if (raw === "od-IN") return "or-IN";
+  if (isSpeechLanguage(raw)) return raw as SarvamAI.DubbingSourceLanguage;
+  return "auto";
+}
+
+export interface FormattedSarvamError {
+  status: number;
+  message: string;
+}
+
+/**
+ * Extracts clean HTTP status and user-safe message from Sarvam SDK errors
+ * (including validation/tier/quota errors) without leaking internals.
+ */
+export function formatSarvamError(
+  err: unknown,
+  fallbackMessage = "Sarvam AI request failed."
+): FormattedSarvamError {
+  if (err && typeof err === "object") {
+    const statusCode =
+      "statusCode" in err && typeof (err as { statusCode?: unknown }).statusCode === "number"
+        ? (err as { statusCode: number }).statusCode
+        : "status" in err && typeof (err as { status?: unknown }).status === "number"
+        ? (err as { status: number }).status
+        : 500;
+    const rawBody =
+      "body" in err ? (err as { body?: unknown }).body : undefined;
+    let bodyMessage = "";
+    if (rawBody && typeof rawBody === "object") {
+      const b = rawBody as Record<string, unknown>;
+      const nested =
+        b.error && typeof b.error === "object"
+          ? (b.error as Record<string, unknown>)
+          : undefined;
+      const candidate =
+        (typeof b.message === "string" && b.message) ||
+        (typeof nested?.message === "string" && nested.message) ||
+        (typeof b.detail === "string" && b.detail) ||
+        "";
+      if (candidate) bodyMessage = candidate;
+      if (Array.isArray(b.failure_reasons) && b.failure_reasons.length > 0) {
+        bodyMessage = `${bodyMessage ? `${bodyMessage}: ` : ""}${b.failure_reasons.map(String).join("; ")}`;
+      }
+    }
+    const rawMsg = err instanceof Error ? err.message : "";
+    const message = bodyMessage || rawMsg || fallbackMessage;
+    const safeStatus =
+      statusCode >= 400 && statusCode <= 599 ? statusCode : 500;
+    return { status: safeStatus, message: message.slice(0, 420) };
+  }
+  return {
+    status: 500,
+    message: err instanceof Error ? err.message : fallbackMessage,
+  };
 }
 
 function isSttDurationLimitError(err: unknown): boolean {
@@ -168,12 +245,20 @@ async function transcribeViaBatchJob(
     languageCode: SarvamAI.SpeechToTextLanguage;
     mode: SarvamAI.Mode;
     model: SarvamAI.SpeechToTextBatchModel;
+    keyterms?: string[];
+    timestampGranularity?: SarvamAI.TimestampGranularity;
   }
 ): Promise<SarvamAI.SpeechToTextResponse> {
   const job = await client.speechToTextJob.createJob({
     model: options.model,
     mode: options.mode,
     languageCode: options.languageCode,
+    ...(options.timestampGranularity
+      ? { timestampGranularity: options.timestampGranularity }
+      : {}),
+    ...(options.keyterms && options.keyterms.length > 0
+      ? { keyterms: options.keyterms.slice(0, 50) }
+      : {}),
   });
 
   const uploadLinks = await client.speechToTextJob.getUploadLinks({
@@ -270,6 +355,12 @@ export async function transcribeAudioWithBatchFallback(
   const mode = options.mode ?? "verbatim";
   const model = options.model ?? "saaras:v4";
 
+  const keyterms =
+    Array.isArray(options.keyterms) && options.keyterms.length > 0
+      ? options.keyterms.slice(0, 50)
+      : undefined;
+  const timestampGranularity = options.timestampGranularity;
+
   const batchArgs = {
     buffer: options.buffer,
     filename,
@@ -277,13 +368,30 @@ export async function transcribeAudioWithBatchFallback(
     languageCode,
     mode,
     model,
+    keyterms,
+    timestampGranularity,
   };
 
   if (
     typeof options.durationSeconds === "number" &&
     options.durationSeconds > REALTIME_STT_MAX_SECONDS
   ) {
-    return transcribeViaBatchJob(client, batchArgs);
+    try {
+      return await transcribeViaBatchJob(client, batchArgs);
+    } catch (batchErr) {
+      if (keyterms || timestampGranularity) {
+        console.warn(
+          "[sarvam] Batch STT rejected optional keyterms/timestamps; retrying cleanly.",
+          batchErr
+        );
+        return transcribeViaBatchJob(client, {
+          ...batchArgs,
+          keyterms: undefined,
+          timestampGranularity: undefined,
+        });
+      }
+      throw batchErr;
+    }
   }
 
   try {
@@ -296,6 +404,10 @@ export async function transcribeAudioWithBatchFallback(
       model,
       mode,
       language_code: languageCode,
+      ...(timestampGranularity
+        ? { timestamp_granularity: timestampGranularity }
+        : {}),
+      ...(keyterms ? { keyterms } : {}),
     });
   } catch (err) {
     if (isSttDurationLimitError(err)) {
@@ -303,6 +415,32 @@ export async function transcribeAudioWithBatchFallback(
         "[sarvam] Audio exceeded 30s realtime STT limit; retrying with Batch STT API."
       );
       return transcribeViaBatchJob(client, batchArgs);
+    }
+    if (keyterms || timestampGranularity) {
+      console.warn(
+        "[sarvam] Realtime STT rejected optional keyterms/timestamps; retrying without them."
+      );
+      try {
+        return await client.speechToText.transcribe({
+          file: {
+            data: options.buffer,
+            filename,
+            contentType,
+          },
+          model,
+          mode,
+          language_code: languageCode,
+        });
+      } catch (retryErr) {
+        if (isSttDurationLimitError(retryErr)) {
+          return transcribeViaBatchJob(client, {
+            ...batchArgs,
+            keyterms: undefined,
+            timestampGranularity: undefined,
+          });
+        }
+        throw retryErr;
+      }
     }
     throw err;
   }

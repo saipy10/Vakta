@@ -16,6 +16,10 @@ export async function POST(req: NextRequest) {
     const character = getCharacter(
       typeof body.characterId === "string" ? body.characterId : undefined
     );
+    const dictId =
+      typeof body.dictId === "string" && /^p_[a-f0-9]{8}$/i.test(body.dictId.trim())
+        ? body.dictId.trim()
+        : undefined;
 
     if (!text) {
       return NextResponse.json({ error: "Missing text for TTS" }, { status: 400 });
@@ -30,6 +34,7 @@ export async function POST(req: NextRequest) {
       pace: character.voice.pace,
       temperature: character.voice.temperature,
       enable_preprocessing: true,
+      ...(dictId ? { dict_id: dictId } : {}),
     });
 
     const audioBase64 = ttsRes.audios?.[0];

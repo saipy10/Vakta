@@ -6,6 +6,7 @@ import { getCharacter, type CharacterId } from "@/lib/characters";
 import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { SPEECH_LANGUAGE_LABEL } from "@/lib/languages";
 import { getStaticVoiceUrl } from "@/lib/static-audio";
+import { loadPrefs } from "@/lib/storage";
 import { SpeechLanguage } from "@/lib/types";
 
 interface CoachAudioPlayerProps {
@@ -63,10 +64,16 @@ export function CoachAudioPlayer({
       if (!b64) {
         setLoading(true);
         try {
+          const prefs = loadPrefs();
           const res = await fetch("/api/coach-audio", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: summaryText, languageCode, characterId }),
+            body: JSON.stringify({
+              text: summaryText,
+              languageCode,
+              characterId,
+              ...(prefs.activeDictId ? { dictId: prefs.activeDictId } : {}),
+            }),
           });
           const data = await res.json();
           if (!res.ok || !data.audioBase64) {

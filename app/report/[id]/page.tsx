@@ -18,6 +18,9 @@ import {
   Activity,
   Languages,
   Loader2,
+  Globe,
+  Download,
+  Clapperboard,
 } from "lucide-react";
 import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
@@ -282,6 +285,14 @@ export default function ReportPage() {
               )}
             </div>
 
+            <Link
+              href={`/studio?tab=lines&take=${encodeURIComponent(scorecard.id)}`}
+              className="paper-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--paper-kraft)] px-4 py-2.5 text-sm font-bold text-[var(--ink-primary)] shrink-0"
+            >
+              <Globe className="h-4 w-4 text-[#3D5A80] dark:text-[#93B4DC]" />
+              <span>Dub &amp; Edit Lines</span>
+            </Link>
+
             <button
               type="button"
               onClick={handleReRecord}
@@ -437,7 +448,88 @@ export default function ReportPage() {
           <div className="rounded-xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] p-4 text-sm sm:text-base text-[var(--ink-primary)] leading-relaxed">
             {displayTranscript}
           </div>
+          {(scorecard.captionsSrt || scorecard.keytermsUsed?.length) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {scorecard.keytermsUsed && scorecard.keytermsUsed.length > 0 && (
+                  <>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                      Saaras Keyterms:
+                    </span>
+                    {scorecard.keytermsUsed.slice(0, 6).map((term) => (
+                      <span
+                        key={term}
+                        className="rounded-md border border-[var(--border-warm)] bg-[var(--paper-kraft)] px-1.5 py-0.5 font-mono-num text-[10px] text-[var(--ink-primary)]"
+                      >
+                        {term}
+                      </span>
+                    ))}
+                  </>
+                )}
+              </div>
+              {scorecard.captionsSrt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([scorecard.captionsSrt!], {
+                      type: "text/plain;charset=utf-8",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `${scorecard.id}-captions.srt`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-warm)] bg-[var(--paper-kraft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-primary)] hover:border-[var(--ink-outline)] cursor-pointer"
+                >
+                  <Download className="h-3 w-3" />
+                  <span>Word-Synced SRT</span>
+                </button>
+              )}
+            </div>
+          )}
         </PaperCard>
+
+        {/* Cowork Director's Cut Script */}
+        {scorecard.directorsCutLines && scorecard.directorsCutLines.length > 0 && (
+          <PaperCard padding="md" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-primary)] flex items-center gap-2">
+                <Clapperboard className="h-4.5 w-4.5 text-[#D95D39]" />
+                Cowork Director&rsquo;s Cut Script
+              </h2>
+              <Link
+                href={`/studio?tab=lines&take=${encodeURIComponent(scorecard.id)}`}
+                className="paper-btn inline-flex items-center gap-1.5 rounded-lg bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <span>Open in Studio Line Editor</span>
+              </Link>
+            </div>
+            <div className="space-y-2">
+              {scorecard.directorsCutLines.map((line, i) => (
+                <div
+                  key={line.id}
+                  className="flex items-start gap-2.5 rounded-xl border border-[var(--border-warm)] bg-[var(--paper-canvas)] p-3 text-xs sm:text-sm"
+                >
+                  <span className="font-mono-num font-bold text-[#D95D39] shrink-0">
+                    {i + 1}.
+                  </span>
+                  <div className="space-y-0.5 min-w-0">
+                    {line.beat && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                        {line.beat}
+                      </span>
+                    )}
+                    <p className="text-[var(--ink-primary)] leading-relaxed">
+                      {line.text}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </PaperCard>
+        )}
 
         {/* Delivery & Prosody Benchmarks */}
         <PaperCard padding="md" className="space-y-4">
