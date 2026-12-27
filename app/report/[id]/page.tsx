@@ -329,7 +329,7 @@ export default function ReportPage() {
             label="Overall Readiness"
             score={scorecard.scores.overallReadiness}
             accent="var(--ink-primary)"
-            subtitle="Composite score"
+            subtitle="25/30/25/20 weighted"
             className="col-span-2 sm:col-span-1"
           />
         </section>

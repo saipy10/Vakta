@@ -253,11 +253,10 @@ export default function StudioPage() {
   useEffect(() => {
     const saved = loadActiveTopic();
     setTopicLoaded(true);
-    if (!saved) {
-      return;
+    if (saved) {
+      setTopic(saved);
     }
-    setTopic(saved);
-    const activeDomain = saved.domain;
+    const activeDomain = saved?.domain ?? "tech";
     const prefs = loadPrefs();
     const available = getFiltersForDomain(activeDomain);
     const matched = available.some((f) => f.id === prefs.preferredTemplate);
@@ -365,7 +364,6 @@ export default function StudioPage() {
   };
 
   const handleStopAndAnalyze = async () => {
-    if (!topic) return;
     const rec = mediaRecorderRef.current;
     if (!rec || rec.state === "inactive") return;
 
@@ -386,15 +384,21 @@ export default function StudioPage() {
       const prefs = loadPrefs();
       const formData = new FormData();
       formData.append("audio", videoBlob, "vakta-recording.webm");
-      formData.append("topicTitle", topic.title);
-      formData.append("topicPrompt", topic.prompt);
-      formData.append("domain", topic.domain);
+      formData.append("topicTitle", topic?.title ?? "Free Speaking Session");
+      formData.append(
+        "topicPrompt",
+        topic?.prompt ?? "Deliver your thoughts clearly and confidently."
+      );
+      formData.append("domain", topic?.domain ?? "tech");
       formData.append("template", template);
       formData.append("screenMode", screenMode);
-      formData.append("languageCode", topic.language ?? prefs.preferredLanguage ?? "en-IN");
+      formData.append(
+        "languageCode",
+        topic?.language ?? prefs.preferredLanguage ?? "en-IN"
+      );
       formData.append(
         "expectedKeyPoints",
-        JSON.stringify(topic.expectedKeyPoints)
+        JSON.stringify(topic?.expectedKeyPoints ?? [])
       );
       formData.append("acoustic", JSON.stringify(acousticMetrics));
 
@@ -424,48 +428,37 @@ export default function StudioPage() {
 
   const outlinePoints = topic ? getOutlinePoints(topic) : [];
 
-  if (topicLoaded && !topic) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <TopNav />
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-12">
-          <PaperCard variant="layered" padding="lg" className="w-full text-center space-y-4">
-            <div className="flex justify-center">
-              <VaktaMascot size="lg" mood="thinking" />
-            </div>
-            <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
-              No topic selected yet
-            </h1>
-            <p className="text-sm text-[var(--ink-body)]">
-              Generate a topic or enter your own before opening the recording studio.
-            </p>
-            <Link
-              href="/topics"
-              className="paper-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#D95D39] px-5 py-2.5 text-sm font-bold text-white"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Choose a Topic</span>
-            </Link>
-          </PaperCard>
-        </main>
-      </div>
-    );
-  }
+  const studioMascotMood =
+    status === "recording"
+      ? "listening"
+      : status === "analyzing"
+      ? "thinking"
+      : status === "paused"
+      ? "coaching"
+      : "idle";
 
   return (
     <div className="min-h-screen flex flex-col">
       <TopNav />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
-        {/* Top Back Link + Screen Orientation Selector */}
+        {/* Top Back Link + Mascot + Screen Orientation Selector */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-          <Link
-            href="/topics"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Change Topic Capsule</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </Link>
+            <div className="flex items-center gap-2 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] pl-1 pr-3 py-0.5 shadow-[2px_2px_0px_var(--shadow-hard)]">
+              <VaktaMascot size="xs" mood={studioMascotMood} trackCursor={false} />
+              <span className="text-xs font-bold text-[var(--ink-primary)]">
+                Studio Mode
+              </span>
+            </div>
+          </div>
 
           <div
             role="radiogroup"
@@ -579,7 +572,8 @@ export default function StudioPage() {
 
               {status === "analyzing" && (
                 <div className="absolute inset-0 bg-[var(--paper-canvas)]/92 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 px-6 text-center">
-                  <Loader2 className="h-10 w-10 animate-spin text-[#D95D39]" />
+                  <VaktaMascot size="md" mood="thinking" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#D95D39]" />
                   <div className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Analyzing with Saaras, 105B &amp; Prism...
                   </div>
@@ -629,9 +623,9 @@ export default function StudioPage() {
               {/* Snapchat-like Filter Chooser + Bottom Shutter Controls Overlaid on Frame */}
               {status !== "analyzing" && (
                 <div className="absolute bottom-2.5 sm:bottom-3 inset-x-0 z-10 flex flex-col items-center gap-2 sm:gap-3 px-2 sm:px-4">
-                  {status === "idle" && topic && (
+                  {status === "idle" && (
                     <TemplateSelector
-                      domain={topic.domain}
+                      domain={topic?.domain ?? "tech"}
                       selected={template}
                       onSelect={setTemplate}
                       disabled={status !== "idle"}

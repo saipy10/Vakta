@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  clampScore,
+  computeOverallReadiness,
   computeTranscriptMetrics,
   getToastmastersBand,
 } from "@/lib/audio-metrics";
@@ -570,6 +572,38 @@ Return ONLY valid JSON matching this exact schema:
       }
     }
 
+    // Reconcile reported scores deterministically so Overall Readiness always
+    // matches the 4 dials and Topics Covered reflects verified point coverage.
+    const totalExpectedPoints =
+      expectedKeyPoints.length > 0
+        ? expectedKeyPoints.length
+        : (evalData.topicsCovered.covered?.length || 0) +
+          (evalData.topicsCovered.missed?.length || 0);
+    const coveredCount = evalData.topicsCovered.covered?.length || 0;
+    const coverageRatioScore =
+      totalExpectedPoints > 0
+        ? Math.round((coveredCount / totalExpectedPoints) * 100)
+        : clampScore(evalData.scores.topicsCovered);
+
+    const reconciledTopicsCovered =
+      !hasClearSpeech || wordCount < 10
+        ? Math.min(clampScore(evalData.scores.topicsCovered), 10)
+        : totalExpectedPoints > 0
+          ? Math.min(
+              clampScore(evalData.scores.topicsCovered),
+              Math.round(coverageRatioScore * 0.7 + clampScore(evalData.scores.topicsCovered) * 0.3)
+            )
+          : clampScore(evalData.scores.topicsCovered);
+
+    const reconciledScores = {
+      voiceModulation: clampScore(evalData.scores.voiceModulation),
+      topicsCovered: reconciledTopicsCovered,
+      pointFraming: clampScore(evalData.scores.pointFraming),
+      grammarAndClarity: clampScore(evalData.scores.grammarAndClarity),
+      overallReadiness: 0,
+    };
+    reconciledScores.overallReadiness = computeOverallReadiness(reconciledScores);
+
     const scorecard: AnalysisScorecard = {
       id: `take-${Date.now()}`,
       createdAt: new Date().toISOString(),
@@ -583,8 +617,8 @@ Return ONLY valid JSON matching this exact schema:
       prismSource,
       transcript,
       acoustic,
-      scores: evalData.scores,
-      toastmastersBand: getToastmastersBand(evalData.scores.overallReadiness),
+      scores: reconciledScores,
+      toastmastersBand: getToastmastersBand(reconciledScores.overallReadiness),
       topicsCovered: evalData.topicsCovered,
       topicEvaluation: evalData.topicEvaluation,
       pointFraming: evalData.pointFraming,

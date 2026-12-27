@@ -445,6 +445,36 @@ export function computeTranscriptMetrics(
   };
 }
 
+export function clampScore(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+export const OVERALL_READINESS_WEIGHTS = {
+  voiceModulation: 0.25,
+  topicsCovered: 0.3,
+  pointFraming: 0.25,
+  grammarAndClarity: 0.2,
+} as const;
+
+/**
+ * Deterministic composite score computed directly from the 4 reported sub-scores
+ * so Overall Readiness always matches the dials shown on the scorecard.
+ */
+export function computeOverallReadiness(scores: {
+  voiceModulation: number;
+  topicsCovered: number;
+  pointFraming: number;
+  grammarAndClarity: number;
+}): number {
+  const weighted =
+    clampScore(scores.voiceModulation) * OVERALL_READINESS_WEIGHTS.voiceModulation +
+    clampScore(scores.topicsCovered) * OVERALL_READINESS_WEIGHTS.topicsCovered +
+    clampScore(scores.pointFraming) * OVERALL_READINESS_WEIGHTS.pointFraming +
+    clampScore(scores.grammarAndClarity) * OVERALL_READINESS_WEIGHTS.grammarAndClarity;
+  return clampScore(weighted);
+}
+
 export function getToastmastersBand(overallScore: number): ToastmastersBand {
   if (overallScore >= 90) return "Exemplary";
   if (overallScore >= 75) return "Excels";

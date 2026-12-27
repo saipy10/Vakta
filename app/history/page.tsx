@@ -49,9 +49,6 @@ export default function HistoryPage() {
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)]">
               Your Speaking Progress
             </h1>
-            <p className="text-sm text-[var(--ink-body)]">
-              Stored locally in your browser via localStorage & IndexedDB.
-            </p>
           </div>
           <Link
             href="/"

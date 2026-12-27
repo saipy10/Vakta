@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  clampScore,
   computeTranscriptMetrics,
   getToastmastersBand,
 } from "@/lib/audio-metrics";
@@ -218,9 +219,15 @@ Return ONLY valid JSON matching this exact schema:
     }
 
     const parsed = extractJsonBlock<LlmTestPayload>(raw);
-    const overallScore = Math.max(
-      0,
-      Math.min(100, Math.round(parsed.overallScore ?? 0))
+    const dims = parsed.dimensions;
+    const dimScores = [
+      clampScore(dims.monotony.score),
+      clampScore(dims.hooks.score),
+      clampScore(dims.throughline.score),
+      clampScore(dims.modulation.score),
+    ];
+    const overallScore = clampScore(
+      dimScores.reduce((sum, s) => sum + s, 0) / dimScores.length
     );
 
     const result: SpeechTestResult = {
@@ -235,7 +242,12 @@ Return ONLY valid JSON matching this exact schema:
       needsBetterHook: Boolean(parsed.needsBetterHook),
       needsThroughline: Boolean(parsed.needsThroughline),
       needsModulation: Boolean(parsed.needsModulation),
-      dimensions: parsed.dimensions,
+      dimensions: {
+        monotony: { ...dims.monotony, score: dimScores[0] },
+        hooks: { ...dims.hooks, score: dimScores[1] },
+        throughline: { ...dims.throughline, score: dimScores[2] },
+        modulation: { ...dims.modulation, score: dimScores[3] },
+      },
       actionableTips: parsed.actionableTips || [],
       habitRecommendation:
         parsed.habitRecommendation ||
