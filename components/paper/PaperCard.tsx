@@ -3,7 +3,7 @@ import { clsx } from "clsx";
 
 interface PaperCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "ivory" | "kraft" | "layered";
-  padding?: "sm" | "md" | "lg";
+  padding?: "xs" | "sm" | "md" | "lg";
 }
 
 export function PaperCard({
@@ -21,7 +21,9 @@ export function PaperCard({
       : "paper-card";
 
   const padClass =
-    padding === "sm"
+    padding === "xs"
+      ? "p-1"
+      : padding === "sm"
       ? "p-3 sm:p-4"
       : padding === "lg"
       ? "p-5 sm:p-8"

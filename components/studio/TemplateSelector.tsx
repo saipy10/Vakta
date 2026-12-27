@@ -2,23 +2,12 @@
 
 import React from "react";
 import { clsx } from "clsx";
-import { DomainId, RecordingTemplateId } from "@/lib/types";
+import { RecordingTemplateId } from "@/lib/types";
 import {
   Sparkles,
   ScanFace,
   Activity,
   Smartphone,
-  Cpu,
-  Terminal,
-  TrendingUp,
-  Landmark,
-  Rocket,
-  Layers,
-  Award,
-  Quote,
-  Atom,
-  Orbit,
-  Clapperboard,
   Frame,
   Film,
   Palette,
@@ -35,6 +24,12 @@ export interface FilterOption {
 }
 
 const UNIVERSAL_FILTERS: FilterOption[] = [
+  {
+    id: "minimal",
+    name: "Clean Snap",
+    shortName: "Clean",
+    icon: Smartphone,
+  },
   {
     id: "pip",
     name: "Snap Story",
@@ -83,137 +78,24 @@ const UNIVERSAL_FILTERS: FilterOption[] = [
     shortName: "Polaroid",
     icon: Frame,
   },
-  {
-    id: "minimal",
-    name: "Clean Snap",
-    shortName: "Clean",
-    icon: Smartphone,
-  },
 ];
 
-const CATEGORY_FILTERS: Record<DomainId, FilterOption[]> = {
-  tech: [
-    {
-      id: "tech-blueprint",
-      name: "Blueprint Grid",
-      shortName: "Blueprint",
-      icon: Cpu,
-      accent: "#3D5A80",
-    },
-    {
-      id: "tech-terminal",
-      name: "Code Frame",
-      shortName: "Code",
-      icon: Terminal,
-      accent: "#3D5A80",
-    },
-  ],
-  finance: [
-    {
-      id: "finance-ticker",
-      name: "Market Ticker",
-      shortName: "Ticker",
-      icon: TrendingUp,
-      accent: "#3A7D5C",
-    },
-    {
-      id: "finance-ledger",
-      name: "Vault Ledger",
-      shortName: "Ledger",
-      icon: Landmark,
-      accent: "#3A7D5C",
-    },
-  ],
-  product: [
-    {
-      id: "product-launch",
-      name: "Launch Stage",
-      shortName: "Launch",
-      icon: Rocket,
-      accent: "#D95D39",
-    },
-    {
-      id: "product-wireframe",
-      name: "UI Wireframe",
-      shortName: "Wireframe",
-      icon: Layers,
-      accent: "#D95D39",
-    },
-  ],
-  leadership: [
-    {
-      id: "leadership-spotlight",
-      name: "Stage Spotlight",
-      shortName: "Stage",
-      icon: Award,
-      accent: "#E09F3E",
-    },
-    {
-      id: "leadership-editorial",
-      name: "Keynote Frame",
-      shortName: "Keynote",
-      icon: Quote,
-      accent: "#E09F3E",
-    },
-  ],
-  science: [
-    {
-      id: "science-lab",
-      name: "Lab Scope",
-      shortName: "Scope",
-      icon: Atom,
-      accent: "#3D5A80",
-    },
-    {
-      id: "science-orbit",
-      name: "Orbital Ring",
-      shortName: "Orbit",
-      icon: Orbit,
-      accent: "#3D5A80",
-    },
-  ],
-  custom: [
-    {
-      id: "custom-studio",
-      name: "Creator Pro",
-      shortName: "Creator",
-      icon: Clapperboard,
-      accent: "#1E1B18",
-    },
-    {
-      id: "custom-polaroid",
-      name: "Snap Polaroid",
-      shortName: "Polaroid",
-      icon: Frame,
-      accent: "#1E1B18",
-    },
-  ],
-};
-
-export function getFiltersForDomain(domain: DomainId): FilterOption[] {
-  const combined = [...(CATEGORY_FILTERS[domain] || []), ...UNIVERSAL_FILTERS];
-  const seen = new Set<RecordingTemplateId>();
-  return combined.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
+export function getAvailableFilters(): FilterOption[] {
+  return UNIVERSAL_FILTERS;
 }
 
 interface TemplateSelectorProps {
-  domain: DomainId;
   selected: RecordingTemplateId;
   onSelect: (id: RecordingTemplateId) => void;
   disabled?: boolean;
 }
 
 export function TemplateSelector({
-  domain,
   selected,
   onSelect,
   disabled,
 }: TemplateSelectorProps) {
-  const filters = getFiltersForDomain(domain);
+  const filters = UNIVERSAL_FILTERS;
   const activeFilter = filters.find((f) => f.id === selected) ?? filters[0];
 
   return (

@@ -16,8 +16,6 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  List,
-  X,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { TopNav } from "@/components/paper/TopNav";
@@ -25,10 +23,11 @@ import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { PaperCard } from "@/components/paper/PaperCard";
 import {
   TemplateSelector,
-  getFiltersForDomain,
+  getAvailableFilters,
 } from "@/components/studio/TemplateSelector";
 import { LiveWaveform } from "@/components/studio/LiveWaveform";
 import { drawBorderFrame } from "@/lib/border-frames";
+import { getFrameContentInsets } from "@/lib/frame-svgs";
 import { LiveAcousticTracker } from "@/lib/audio-metrics";
 import {
   loadActiveTopic,
@@ -37,7 +36,6 @@ import {
   saveScorecard,
   saveVideoBlob,
 } from "@/lib/storage";
-import { getOutlinePoints } from "@/lib/topics";
 import { AnalysisScorecard, RecordingTemplateId, ScreenMode, TopicItem } from "@/lib/types";
 
 function formatTime(sec: number): string {
@@ -50,11 +48,11 @@ export default function StudioPage() {
   const router = useRouter();
   const [topic, setTopic] = useState<TopicItem | null>(null);
   const [topicLoaded, setTopicLoaded] = useState(false);
-  const [template, setTemplate] = useState<RecordingTemplateId>("pip");
+  const [template, setTemplate] = useState<RecordingTemplateId>("minimal");
   const [screenMode, setScreenMode] = useState<ScreenMode>("mobile");
   const [zoom, setZoom] = useState(1);
   const [cameraReady, setCameraReady] = useState(false);
-  const [showOutline, setShowOutline] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   const [status, setStatus] = useState<
     "idle" | "recording" | "paused" | "analyzing"
@@ -65,6 +63,8 @@ export default function StudioPage() {
   const [error, setError] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const logoImgRef = useRef<HTMLImageElement | null>(null);
   const camVideoRef = useRef<HTMLVideoElement | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
@@ -161,10 +161,20 @@ export default function StudioPage() {
       // --- Snapchat-like Video Outlines (universal + category-specific) ---
       drawBorderFrame(ctx, W, H, mode, currentStatus, rms);
 
-      // --- Top Status Pill (REC / READY) ---
+      // --- Top Status Pill (REC / READY) & Vakta Logo (inside frame cutout) ---
+      const isLandscape = W > H;
+      const insets = getFrameContentInsets(mode, isLandscape);
+      const padX = isLandscape ? 28 : 22;
+      const padY = isLandscape ? 22 : 20;
+      const pillX = Math.round(W * insets.left + padX);
+      const pillY = Math.round(H * insets.top + padY);
+      const pillW = 152;
+      const pillH = 38;
+      const pillCenterY = pillY + pillH / 2;
+
       ctx.fillStyle = "rgba(20, 18, 16, 0.65)";
       ctx.beginPath();
-      ctx.roundRect(34, 34, 152, 38, 19);
+      ctx.roundRect(pillX, pillY, pillW, pillH, 19);
       ctx.fill();
       ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
       ctx.lineWidth = 1.5;
@@ -177,7 +187,7 @@ export default function StudioPage() {
           ? "#E09F3E"
           : "#3A7D5C";
       ctx.beginPath();
-      ctx.arc(54, 53, 6.5, 0, Math.PI * 2);
+      ctx.arc(pillX + 20, pillCenterY, 6.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#FFFFFF";
@@ -188,19 +198,20 @@ export default function StudioPage() {
           : currentStatus === "paused"
           ? `PAUSED`
           : `READY 00:00`;
-      ctx.fillText(label, 68, 59);
+      ctx.fillText(label, pillX + 34, pillCenterY + 6);
 
-      // Top-right badge
-      ctx.fillStyle = "rgba(20, 18, 16, 0.65)";
-      ctx.beginPath();
-      ctx.roundRect(W - 154, 34, 120, 38, 19);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = "#FAF6F0";
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText("VAKTA SNAP", W - 135, 58);
+      // Top-right Vakta logo (aligned with status pill, inside frame cutout)
+      const logoImg = logoImgRef.current;
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        const logoSize = 40;
+        const logoX = Math.round(W * (1 - insets.right) - padX - logoSize);
+        const logoY = Math.round(pillCenterY - logoSize / 2);
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 8;
+        ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+        ctx.restore();
+      }
 
       rafRef.current = requestAnimationFrame(draw);
     };
@@ -249,14 +260,27 @@ export default function StudioPage() {
   );
 
   useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const el = mainRef.current;
+      if (!el) return;
+      const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+      window.scrollTo({ top, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/logo.svg";
+    logoImgRef.current = img;
+
     const saved = loadActiveTopic();
     setTopicLoaded(true);
     if (saved) {
       setTopic(saved);
     }
-    const activeDomain = saved?.domain ?? "tech";
     const prefs = loadPrefs();
-    const available = getFiltersForDomain(activeDomain);
+    const available = getAvailableFilters();
     const matched = available.some((f) => f.id === prefs.preferredTemplate);
     setTemplate(matched ? prefs.preferredTemplate : available[0].id);
 
@@ -424,7 +448,7 @@ export default function StudioPage() {
     }
   };
 
-  const outlinePoints = topic ? getOutlinePoints(topic) : [];
+  const frameInsets = getFrameContentInsets(template, screenMode === "laptop");
 
   const studioMascotMood =
     status === "recording"
@@ -439,7 +463,10 @@ export default function StudioPage() {
     <div className="min-h-screen flex flex-col">
       <TopNav />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
+      <main
+        ref={mainRef}
+        className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-2 sm:space-y-2.5"
+      >
         {/* Screen Orientation Selector (centered above device) */}
         <div className="flex items-center justify-center">
 
@@ -516,7 +543,7 @@ export default function StudioPage() {
           </div>
 
           <PaperCard
-            padding="sm"
+            padding="xs"
             className={clsx(
               "min-w-0 flex-1 overflow-hidden transition-all duration-200 md:flex-none",
               screenMode === "laptop"
@@ -526,7 +553,7 @@ export default function StudioPage() {
           >
             <div
               className={clsx(
-                "relative w-full rounded-2xl border-[1.5px] border-[#1E1B18] bg-[#1E1B18] overflow-hidden flex items-center justify-center",
+                "relative w-full rounded-[10px] border border-[#1E1B18] bg-[#1E1B18] overflow-hidden flex items-center justify-center",
                 screenMode === "laptop"
                   ? "aspect-video"
                   : "aspect-[9/16] max-h-[72dvh] sm:max-h-none"
@@ -579,73 +606,26 @@ export default function StudioPage() {
                 </div>
               )}
 
-              {/* Floating 3-word Speaking Outline (overlay only — not recorded onto canvas) */}
-              {status !== "analyzing" && showOutline && outlinePoints.length > 0 && (
-                <div
-                  role="region"
-                  aria-label="Speaking Outline"
-                  className="absolute top-[12%] left-3 sm:left-4 z-10 max-w-[230px] sm:max-w-[260px] rounded-xl border border-white/25 bg-[#1E1B18]/78 px-3 py-2.5 text-white shadow-lg backdrop-blur-md"
-                >
-                  <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/15">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFC857]">
-                      Outline
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowOutline(false)}
-                      aria-label="Hide outline"
-                      className="rounded-full p-0.5 text-white/70 hover:text-white hover:bg-white/15 cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <ul className="space-y-1.5">
-                    {outlinePoints.map((pt, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-center gap-2 text-xs font-semibold leading-snug text-white"
-                      >
-                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/15 font-mono-num text-[10px] font-bold text-[#FFC857]">
-                          {idx + 1}
-                        </span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Snapchat-like Filter Chooser + Bottom Shutter Controls Overlaid on Frame */}
+              {/* Bottom Shutter Controls + Collapsible Filters Overlaid Inside Frame */}
               {status !== "analyzing" && (
-                <div className="absolute bottom-2.5 sm:bottom-3 inset-x-0 z-10 flex flex-col items-center gap-2 sm:gap-3 px-2 sm:px-4">
-                  {status === "idle" && (
+                <div
+                  style={{
+                    bottom: `calc(${(frameInsets.bottom * 100).toFixed(2)}% + 14px)`,
+                    paddingLeft: `calc(${(frameInsets.left * 100).toFixed(2)}% + 10px)`,
+                    paddingRight: `calc(${(frameInsets.right * 100).toFixed(2)}% + 10px)`,
+                  }}
+                  className="absolute inset-x-0 z-10 flex flex-col items-center gap-2.5"
+                >
+                  {status === "idle" && showFilters && (
                     <TemplateSelector
-                      domain={topic?.domain ?? "tech"}
                       selected={template}
                       onSelect={setTemplate}
                       disabled={status !== "idle"}
                     />
                   )}
 
-                  <div className="grid grid-cols-3 items-center w-full max-w-[320px] gap-2">
-                    {/* Left: Outline toggle button */}
-                    <div className="flex justify-start">
-                      <button
-                        type="button"
-                        onClick={() => setShowOutline((v) => !v)}
-                        aria-pressed={showOutline}
-                        aria-label="Toggle speaking outline"
-                        className={clsx(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap backdrop-blur-sm transition-colors cursor-pointer",
-                          showOutline
-                            ? "border-[#FFC857] bg-[#FFC857] text-[#1E1B18]"
-                            : "border-white/50 bg-[#1E1B18]/70 text-white hover:bg-[#1E1B18]"
-                        )}
-                      >
-                        <List className="h-3.5 w-3.5 shrink-0" />
-                        <span>Outline</span>
-                      </button>
-                    </div>
+                  <div className="grid grid-cols-3 items-center w-full max-w-[260px] gap-2">
+                    <div />
 
                     {/* Big Circular Shutter / Record / Stop Button */}
                     <div className="flex justify-center">
@@ -653,7 +633,10 @@ export default function StudioPage() {
                         (status === "idle" ? (
                           <button
                             type="button"
-                            onClick={handleStartRecording}
+                            onClick={() => {
+                              setShowFilters(false);
+                              handleStartRecording();
+                            }}
                             aria-label="Start Recording"
                             className="group relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border-4 border-white bg-transparent shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer"
                           >
@@ -671,9 +654,25 @@ export default function StudioPage() {
                         ))}
                     </div>
 
-                    {/* Pause/Resume when recording, or empty cell when idle */}
-                    <div className="flex justify-end">
-                      {cameraReady && (status === "recording" || status === "paused") ? (
+                    {/* Small Filters circle toggle (idle) or Pause/Resume (recording) */}
+                    <div className="flex justify-start pl-1">
+                      {status === "idle" ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowFilters((v) => !v)}
+                          aria-expanded={showFilters}
+                          aria-label="Toggle video filters"
+                          title="Filters"
+                          className={clsx(
+                            "flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] backdrop-blur-md shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer",
+                            showFilters
+                              ? "border-white bg-[#D95D39] text-white"
+                              : "border-white/70 bg-[#1E1B18]/70 text-white hover:bg-[#1E1B18]"
+                          )}
+                        >
+                          <Sparkles className="h-4.5 w-4.5" />
+                        </button>
+                      ) : cameraReady && (status === "recording" || status === "paused") ? (
                         <button
                           type="button"
                           onClick={handleTogglePause}

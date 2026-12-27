@@ -62,17 +62,6 @@ export type RecordingTemplateId =
   | "gradient-aura"
   | "retro-camcorder"
   | "kraft-paper"
-  | "tech-blueprint"
-  | "tech-terminal"
-  | "finance-ticker"
-  | "finance-ledger"
-  | "product-launch"
-  | "product-wireframe"
-  | "leadership-spotlight"
-  | "leadership-editorial"
-  | "science-lab"
-  | "science-orbit"
-  | "custom-studio"
   | "custom-polaroid";
 
 export interface AcousticMetrics {

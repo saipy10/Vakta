@@ -18,7 +18,7 @@ export interface UserPrefs {
 
 const DEFAULT_PREFS: UserPrefs = {
   selectedDomain: "tech",
-  preferredTemplate: "pip",
+  preferredTemplate: "minimal",
   preferredScreenMode: "mobile",
   preferredLanguage: "en-IN",
 };
