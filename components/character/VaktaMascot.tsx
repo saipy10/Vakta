@@ -17,6 +17,7 @@ interface VaktaMascotProps {
   mouthOpen?: number; // 0 to 1
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   variant?: "badge" | "stage";
+  transparent?: boolean;
   interactive?: boolean;
   trackCursor?: boolean;
   className?: string;
@@ -45,6 +46,7 @@ export function VaktaMascot({
   mouthOpen = 0,
   size = "md",
   variant = "stage",
+  transparent = false,
   interactive = true,
   trackCursor = true,
   className,
@@ -220,7 +222,7 @@ export function VaktaMascot({
       )}
     >
       {/* Subtle ambient glow on larger stage variant */}
-      {variant === "stage" && !isCompact && (
+      {!transparent && variant === "stage" && !isCompact && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -inset-2 rounded-full blur-xl opacity-30 transition-all duration-300"
@@ -251,21 +253,24 @@ export function VaktaMascot({
         viewBox="0 0 200 200"
         className={clsx(
           "relative z-10 h-full w-full overflow-visible",
-          variant === "badge"
-            ? "rounded-[24%] shadow-[2px_2px_0px_var(--shadow-hard)]"
-            : "drop-shadow-[4px_6px_0px_var(--shadow-warm)]",
+          !transparent &&
+            (variant === "badge"
+              ? "rounded-[24%] shadow-[2px_2px_0px_var(--shadow-hard)]"
+              : "drop-shadow-[4px_6px_0px_var(--shadow-warm)]"),
           rigAnimClass
         )}
         style={{ transformOrigin: "100px 174px" }}
         aria-hidden="true"
       >
         {/* Original rounded-square badge backdrop (#1c1a2e) */}
-        <rect
-          width="200"
-          height="200"
-          rx="46"
-          fill="#1c1a2e"
-        />
+        {!transparent && (
+          <rect
+            width="200"
+            height="200"
+            rx="46"
+            fill="#1c1a2e"
+          />
+        )}
 
         {/* Subtle inner glow behind the golden capsule when active */}
         {(effectiveMood === "speaking" ||
@@ -285,7 +290,7 @@ export function VaktaMascot({
         <path
           d="M70,174 H130"
           fill="none"
-          stroke="#fff6e9"
+          stroke={transparent ? "#1c1a2e" : "#fff6e9"}
           strokeWidth="16"
           strokeLinecap="round"
         />
@@ -298,7 +303,7 @@ export function VaktaMascot({
           <path
             d="M40,70 L100,160"
             fill="none"
-            stroke="#fff6e9"
+            stroke={transparent ? "#1c1a2e" : "#fff6e9"}
             strokeWidth="16"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -311,7 +316,7 @@ export function VaktaMascot({
           <path
             d="M100,160 L160,70"
             fill="none"
-            stroke="#fff6e9"
+            stroke={transparent ? "#1c1a2e" : "#fff6e9"}
             strokeWidth="16"
             strokeLinecap="round"
             strokeLinejoin="round"

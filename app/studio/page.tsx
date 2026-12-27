@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   Video,
   Square,
@@ -11,7 +10,6 @@ import {
   Loader2,
   AlertCircle,
   Sparkles,
-  ArrowLeft,
   Camera,
   Smartphone,
   Laptop,
@@ -442,23 +440,8 @@ export default function StudioPage() {
       <TopNav />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
-        {/* Top Back Link + Mascot + Screen Orientation Selector */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-body)] hover:text-[var(--ink-primary)]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
-            </Link>
-            <div className="flex items-center gap-2 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] pl-1 pr-3 py-0.5 shadow-[2px_2px_0px_var(--shadow-hard)]">
-              <VaktaMascot size="xs" mood={studioMascotMood} trackCursor={false} />
-              <span className="text-xs font-bold text-[var(--ink-primary)]">
-                Studio Mode
-              </span>
-            </div>
-          </div>
+        {/* Screen Orientation Selector (centered above device) */}
+        <div className="flex items-center justify-center">
 
           <div
             role="radiogroup"
@@ -520,13 +503,25 @@ export default function StudioPage() {
           </div>
         )}
 
-        {/* Portrait (Mobile) or Landscape (Laptop) Video Frame + Vertical Zoom Bar on Right */}
-        <section className="flex flex-row items-center justify-center gap-2.5 sm:gap-4 w-full">
+        {/* Mascot (Left) + Centered Device Video Frame + Vertical Zoom Bar (Right) */}
+        <section className="flex flex-row items-center justify-center gap-2.5 sm:gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center w-full">
+          {/* Left gutter: Mascot anchored beside the device frame */}
+          <div className="hidden sm:flex items-center justify-end shrink-0">
+            <VaktaMascot
+              size="lg"
+              mood={studioMascotMood}
+              transparent
+              trackCursor
+            />
+          </div>
+
           <PaperCard
             padding="sm"
             className={clsx(
-              "min-w-0 flex-1 overflow-hidden transition-all duration-200",
-              screenMode === "laptop" ? "max-w-4xl" : "max-w-[390px]"
+              "min-w-0 flex-1 overflow-hidden transition-all duration-200 md:flex-none",
+              screenMode === "laptop"
+                ? "max-w-4xl md:w-[min(100vw-18rem,48rem)] lg:w-[48rem] xl:w-[50rem]"
+                : "max-w-[390px] md:w-[390px]"
             )}
           >
             <div
@@ -707,7 +702,8 @@ export default function StudioPage() {
             <video ref={camVideoRef} muted playsInline className="hidden" />
           </PaperCard>
 
-          {/* Vertical Zoom Bar (Outside, to the right of frame) */}
+          {/* Right gutter: Vertical Zoom Bar anchored beside the device frame */}
+          <div className="flex items-center justify-start shrink-0">
           <div
             aria-label="Zoom controls"
             className="shrink-0 w-11 sm:w-12 flex flex-col items-center gap-2 rounded-2xl border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] px-1.5 py-2.5 shadow-[3px_3px_0px_var(--shadow-warm)]"
@@ -765,6 +761,7 @@ export default function StudioPage() {
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
             )}
+          </div>
           </div>
         </section>
 
