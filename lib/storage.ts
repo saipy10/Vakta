@@ -1,10 +1,22 @@
-import { AnalysisScorecard, CharacterId, DomainId, RecordingTemplateId, ScreenMode, SpeechLanguage, TopicItem } from "./types";
+import {
+  AnalysisScorecard,
+  CharacterId,
+  CoworkPrepArtifact,
+  DomainId,
+  DubbingJobRecord,
+  RecordingTemplateId,
+  ScreenMode,
+  SpeechLanguage,
+  TopicItem,
+} from "./types";
 
 const KEYS = {
   PREFS: "vakta_prefs_v1",
   ACTIVE_TOPIC: "vakta_active_topic_v1",
   SCORECARDS: "vakta_scorecards_v1",
   TOPIC_HISTORY: "vakta_topic_history_v1",
+  STUDIO_COWORK: "vakta_studio_cowork_v1",
+  STUDIO_DUBS: "vakta_studio_dubs_v1",
 };
 
 export interface UserPrefs {
@@ -14,6 +26,8 @@ export interface UserPrefs {
   preferredLanguage?: SpeechLanguage;
   selectedCharacterId?: CharacterId;
   voiceMuted?: boolean;
+  activeClonedVoiceId?: string;
+  activeDictId?: string;
 }
 
 const DEFAULT_PREFS: UserPrefs = {
@@ -171,5 +185,49 @@ export async function deleteVideoBlob(id: string): Promise<void> {
     });
   } catch {
     // ignore
+  }
+}
+
+export function saveStudioCowork(artifact: CoworkPrepArtifact | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (!artifact) {
+      localStorage.removeItem(KEYS.STUDIO_COWORK);
+      return;
+    }
+    localStorage.setItem(KEYS.STUDIO_COWORK, JSON.stringify(artifact));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function loadStudioCowork(): CoworkPrepArtifact | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(KEYS.STUDIO_COWORK);
+    return raw ? (JSON.parse(raw) as CoworkPrepArtifact) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDubJobRecord(job: DubbingJobRecord): void {
+  if (typeof window === "undefined") return;
+  try {
+    const list = loadDubJobRecords().filter((j) => j.jobId !== job.jobId);
+    list.unshift(job);
+    localStorage.setItem(KEYS.STUDIO_DUBS, JSON.stringify(list.slice(0, 15)));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadDubJobRecords(): DubbingJobRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(KEYS.STUDIO_DUBS);
+    return raw ? (JSON.parse(raw) as DubbingJobRecord[]) : [];
+  } catch {
+    return [];
   }
 }

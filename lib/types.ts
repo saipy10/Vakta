@@ -36,6 +36,110 @@ export interface StudyBrief {
   readingAngles: string[];
 }
 
+export interface WordTimestampCue {
+  text: string;
+  start: number | null;
+  end: number | null;
+}
+
+export type ScriptBeat = "hook" | "context" | "point" | "example" | "close";
+
+export interface StudioScriptLine {
+  id: string;
+  text: string;
+  beat?: ScriptBeat;
+  cue?: string;
+  estimatedSeconds?: number;
+  startSec?: number | null;
+  endSec?: number | null;
+  audioBase64?: string;
+  audioMimeType?: string;
+  voiceLabel?: string;
+}
+
+export type CoworkStepStatus = "pending" | "running" | "done" | "refined" | "warning" | "error";
+
+export interface CoworkStep {
+  id: string;
+  label: string;
+  model: string;
+  status: CoworkStepStatus;
+  detail?: string;
+  durationMs?: number;
+}
+
+export interface CoworkPrismCheck {
+  hookStrength: number; // 0-100
+  clarity: number; // 0-100
+  audienceFit: number; // 0-100
+  wastedOpening: boolean;
+  confidence: number; // 0-1
+  selfCorrected: boolean;
+  revisionNote?: string;
+}
+
+export interface CoworkPrepArtifact {
+  id: string;
+  title: string;
+  prompt: string;
+  throughline: string;
+  audience: string;
+  domain: DomainId;
+  language: SpeechLanguage;
+  lines: StudioScriptLine[];
+  expectedKeyPoints: string[];
+  outlinePoints: string[];
+  keyterms: string[];
+  prismCheck?: CoworkPrismCheck;
+  steps: CoworkStep[];
+  sourceDocumentName?: string;
+  translationSource?: "mayura:v1";
+  createdAt: string;
+}
+
+export interface SavedVoiceSummary {
+  id: string;
+  name: string;
+  language: string;
+  gender?: string;
+  descriptor?: string;
+  status: string;
+  source: string;
+  createdAt: string;
+  sampleDurationSeconds?: number;
+}
+
+export interface DubbingExportArtifact {
+  id: string;
+  exportType: string;
+  targetLanguage: string;
+  status: string;
+  isStale: boolean;
+  downloadUrl?: string;
+}
+
+export interface DubbingJobRecord {
+  jobId: string;
+  jobName: string;
+  srcLang: string;
+  targetLangs: string[];
+  register: string;
+  voiceCloning: boolean;
+  exportOptions: string[];
+  status: string;
+  progress: number;
+  currentStepLabel?: string;
+  errorMessage?: string;
+  exports: DubbingExportArtifact[];
+  createdAt: string;
+}
+
+export interface PronunciationDictSummary {
+  id: string;
+  pronunciations: Record<string, Record<string, string>>;
+  wordCount: number;
+}
+
 export interface TopicItem {
   id: string;
   domain: DomainId;
@@ -49,6 +153,10 @@ export interface TopicItem {
   sourceDocumentName?: string;
   sourceDocumentPages?: number;
   translationSource?: "mayura:v1";
+  scriptLines?: StudioScriptLine[];
+  keyterms?: string[];
+  audience?: string;
+  throughline?: string;
 }
 
 export type ScreenMode = "mobile" | "laptop";
@@ -235,4 +343,10 @@ export interface AnalysisScorecard {
   prismRubric: PrismRubricDimension[];
   coachSummaryText: string;
   coachAudioBase64?: string;
+  // Enhanced Sarvam Content Studio & Cowork metadata (optional for backward compat)
+  wordTimestamps?: WordTimestampCue[];
+  captionsSrt?: string;
+  keytermsUsed?: string[];
+  directorsCutLines?: StudioScriptLine[];
+  coworkSteps?: CoworkStep[];
 }
