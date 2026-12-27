@@ -25,6 +25,7 @@ import {
 import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { DOMAINS } from "@/lib/topics";
 import { loadPrefs, saveActiveTopic, savePrefs } from "@/lib/storage";
 import { DEFAULT_SPEECH_LANGUAGE, SPEECH_LANGUAGES } from "@/lib/languages";
@@ -542,7 +543,7 @@ export default function TopicsPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav step={1} />
+      <TopNav />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Header */}
@@ -665,7 +666,7 @@ export default function TopicsPage() {
             <div className="pt-6 border-t-[1.5px] border-dashed border-[var(--border-warm)]">
               {generatingTopic ? (
                 <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#D95D39]" />
+                  <VaktaMascot size="lg" mood="thinking" interactive={false} />
                   <div className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Generating a random {currentDomainInfo.shortLabel} topic...
                   </div>

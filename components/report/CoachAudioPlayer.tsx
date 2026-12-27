@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Volume2, Play, Square, Loader2 } from "lucide-react";
 import { getCharacter, type CharacterId } from "@/lib/characters";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { SPEECH_LANGUAGE_LABEL } from "@/lib/languages";
 import { getStaticVoiceUrl } from "@/lib/static-audio";
 import { SpeechLanguage } from "@/lib/types";
@@ -100,18 +101,28 @@ export function CoachAudioPlayer({
 
   return (
     <div className="paper-card-kraft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="space-y-1 min-w-0">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D5A80] dark:text-[#93B4DC]">
-          <Volume2 className="h-4 w-4 shrink-0" />
-          <span>{coach ? `${coach.name} · Bulbul Voice` : "Bulbul TTS Coach Tip (15s)"}</span>
-          <span className="rounded border border-[#3D5A80]/40 dark:border-[#93B4DC]/40 bg-[var(--paper-card)] px-1.5 py-0.5 text-[10px] font-mono-num text-[#3D5A80] dark:text-[#93B4DC]">
-            {SPEECH_LANGUAGE_LABEL[languageCode]}
-          </span>
+      <div className="flex items-start gap-3.5 min-w-0">
+        {!coach && (
+          <VaktaMascot
+            size="md"
+            variant="stage"
+            mood={playing ? "speaking" : loading ? "thinking" : "idle"}
+            className="hidden sm:inline-flex"
+          />
+        )}
+        <div className="space-y-1 min-w-0">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D5A80] dark:text-[#93B4DC]">
+            <Volume2 className="h-4 w-4 shrink-0" />
+            <span>{coach ? `${coach.name} · Bulbul Voice` : "Bulbul TTS Coach Tip (15s)"}</span>
+            <span className="rounded border border-[#3D5A80]/40 dark:border-[#93B4DC]/40 bg-[var(--paper-card)] px-1.5 py-0.5 text-[10px] font-mono-num text-[#3D5A80] dark:text-[#93B4DC]">
+              {SPEECH_LANGUAGE_LABEL[languageCode]}
+            </span>
+          </div>
+          <p className="text-sm text-[var(--ink-primary)] leading-relaxed break-words">
+            {summaryText}
+          </p>
+          {error && <p className="text-xs text-[#D95D39] dark:text-[#F29479] font-medium">{error}</p>}
         </div>
-        <p className="text-sm text-[var(--ink-primary)] leading-relaxed break-words">
-          {summaryText}
-        </p>
-        {error && <p className="text-xs text-[#D95D39] dark:text-[#F29479] font-medium">{error}</p>}
       </div>
 
       <button

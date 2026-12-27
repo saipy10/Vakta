@@ -7,6 +7,7 @@ import { TopNav } from "@/components/paper/TopNav";
 import { PaperCard } from "@/components/paper/PaperCard";
 import { CutoutBadge } from "@/components/paper/CutoutBadge";
 import { CharacterAvatar } from "@/components/character/CharacterAvatar";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { getCharacter } from "@/lib/characters";
 import {
   calculateStreakDays,
@@ -40,7 +41,7 @@ export default function HistoryPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav step={1} />
+      <TopNav />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 space-y-5 sm:space-y-7">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -109,6 +110,9 @@ export default function HistoryPage() {
         {/* Past Recordings List */}
         {scorecards.length === 0 ? (
           <PaperCard padding="lg" className="text-center space-y-3">
+            <div className="flex justify-center pb-1">
+              <VaktaMascot size="lg" mood="waving" />
+            </div>
             <h2 className="font-display text-xl font-bold text-[var(--ink-primary)]">
               No recordings yet
             </h2>
@@ -127,7 +131,7 @@ export default function HistoryPage() {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    {item.characterId && (
+                    {item.characterId ? (
                       <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] pl-0.5 pr-2 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
                         <CharacterAvatar
                           characterId={item.characterId}
@@ -136,6 +140,18 @@ export default function HistoryPage() {
                           className="h-4.5 w-4.5"
                         />
                         {getCharacter(item.characterId).name}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-canvas)] pl-0.5 pr-2 py-0.5 text-[11px] font-bold text-[var(--ink-primary)]">
+                        <VaktaMascot
+                          size="xs"
+                          variant="badge"
+                          mood="idle"
+                          interactive={false}
+                          trackCursor={false}
+                          className="!h-4.5 !w-4.5"
+                        />
+                        Vakta
                       </span>
                     )}
                     <CutoutBadge tone="slate">{item.domain}</CutoutBadge>

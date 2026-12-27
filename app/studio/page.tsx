@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 import { TopNav } from "@/components/paper/TopNav";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { PaperCard } from "@/components/paper/PaperCard";
 import {
   TemplateSelector,
@@ -426,9 +427,12 @@ export default function StudioPage() {
   if (topicLoaded && !topic) {
     return (
       <div className="min-h-screen flex flex-col">
-        <TopNav step={2} />
+        <TopNav />
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-12">
           <PaperCard variant="layered" padding="lg" className="w-full text-center space-y-4">
+            <div className="flex justify-center">
+              <VaktaMascot size="lg" mood="thinking" />
+            </div>
             <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
               No topic selected yet
             </h1>
@@ -450,7 +454,7 @@ export default function StudioPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav step={status === "analyzing" ? 3 : 2} />
+      <TopNav />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
         {/* Top Back Link + Screen Orientation Selector */}

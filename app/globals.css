@@ -438,7 +438,28 @@
   .kabir-head-tap,
   .kabir-shadow-idle,
   .kabir-shadow-speak,
-  .kabir-shadow-happy {
+  .kabir-shadow-happy,
+  .vakta-mascot-idle,
+  .vakta-mascot-badge-idle,
+  .vakta-mascot-wave,
+  .vakta-mascot-happy,
+  .vakta-mascot-think,
+  .vakta-mascot-listen,
+  .vakta-mascot-speak,
+  .vakta-head-idle,
+  .vakta-head-speak,
+  .vakta-head-listen,
+  .vakta-head-think,
+  .vakta-head-happy,
+  .vakta-arm-l-idle,
+  .vakta-arm-r-idle,
+  .vakta-arm-l-wave,
+  .vakta-arm-r-wave,
+  .vakta-arm-l-happy,
+  .vakta-arm-r-happy,
+  .vakta-arm-l-think,
+  .vakta-arm-l-speak,
+  .vakta-arm-r-speak {
     animation: none !important;
   }
   .fb-circle-ripple {
@@ -449,4 +470,163 @@
   .fb-circle-ripple:not(:first-child) {
     display: none;
   }
+}
+
+/* ─── Vakta Logo Mascot Animations ─── */
+.vakta-mascot-idle {
+  animation: vakta-float 3.8s ease-in-out infinite;
+}
+.vakta-mascot-badge-idle {
+  animation: vakta-badge-breathe 4.4s ease-in-out infinite;
+}
+.vakta-mascot-wave {
+  animation: vakta-hop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+.vakta-mascot-happy {
+  animation: vakta-hop 0.9s ease-in-out infinite;
+}
+.vakta-mascot-think {
+  animation: vakta-think-sway 3.2s ease-in-out infinite;
+}
+.vakta-mascot-listen {
+  animation: vakta-listen-pulse 1.8s ease-in-out infinite;
+}
+.vakta-mascot-speak {
+  animation: vakta-speak-bob 0.85s ease-in-out infinite;
+}
+
+.vakta-head-idle {
+  animation: vakta-head-idle 3.6s ease-in-out infinite;
+}
+.vakta-head-speak {
+  animation: vakta-head-speak 0.65s ease-in-out infinite;
+}
+.vakta-head-listen {
+  animation: vakta-head-listen 2.1s ease-in-out infinite;
+}
+.vakta-head-think {
+  animation: vakta-head-think 2.8s ease-in-out infinite;
+}
+.vakta-head-happy {
+  animation: vakta-head-happy 0.75s ease-in-out infinite;
+}
+
+.vakta-arm-l-idle {
+  animation: vakta-arm-l-idle 3.6s ease-in-out infinite;
+}
+.vakta-arm-r-idle {
+  animation: vakta-arm-r-idle 3.6s ease-in-out infinite;
+}
+.vakta-arm-l-wave {
+  animation: vakta-arm-l-wave 0.45s ease-in-out 2;
+}
+.vakta-arm-r-wave {
+  animation: vakta-arm-r-wave 0.45s ease-in-out 2;
+}
+.vakta-arm-l-happy {
+  animation: vakta-arm-l-wave 0.65s ease-in-out infinite;
+}
+.vakta-arm-r-happy {
+  animation: vakta-arm-r-wave 0.65s ease-in-out infinite;
+}
+.vakta-arm-l-think {
+  animation: vakta-arm-l-think 2.4s ease-in-out infinite;
+}
+.vakta-arm-l-speak {
+  animation: vakta-arm-l-speak 0.75s ease-in-out infinite;
+}
+.vakta-arm-r-speak {
+  animation: vakta-arm-r-speak 0.75s ease-in-out infinite;
+}
+
+@keyframes vakta-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+@keyframes vakta-badge-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes vakta-hop {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  30% { transform: translateY(-10px) scale(1.03, 0.97); }
+  55% { transform: translateY(0px) scale(1.04, 0.96); }
+  78% { transform: translateY(-4px) scale(1.01, 0.99); }
+}
+
+@keyframes vakta-think-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(-3deg) translateY(-3px); }
+}
+
+@keyframes vakta-listen-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@keyframes vakta-speak-bob {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-3px) scaleY(1.02); }
+}
+
+@keyframes vakta-head-idle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(1.6deg); }
+}
+
+@keyframes vakta-head-speak {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.025); }
+}
+
+@keyframes vakta-head-listen {
+  0%, 100% { transform: rotate(2.5deg) translateY(0px); }
+  50% { transform: rotate(5deg) translateY(2px); }
+}
+
+@keyframes vakta-head-think {
+  0%, 100% { transform: rotate(-4deg) translateY(0px); }
+  50% { transform: rotate(-8deg) translateY(-2px); }
+}
+
+@keyframes vakta-head-happy {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes vakta-arm-l-idle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3.5deg); }
+}
+
+@keyframes vakta-arm-r-idle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes vakta-arm-l-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes vakta-arm-r-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes vakta-arm-l-think {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes vakta-arm-l-speak {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-5.5deg); }
+}
+
+@keyframes vakta-arm-r-speak {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(5.5deg); }
 }

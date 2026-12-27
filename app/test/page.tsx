@@ -300,7 +300,7 @@ export default function TestScreenPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav showSteps={false} />
+      <TopNav />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-3.5 py-6 sm:px-6 sm:py-10 gap-6">
         {/* Progress Header */}

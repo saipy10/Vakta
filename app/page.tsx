@@ -50,6 +50,7 @@ import type { CharacterScriptResponse } from "@/app/api/character-script/route";
 import type { CharacterFeedbackResponse } from "@/app/api/character-feedback/route";
 import { CharacterAvatar } from "@/components/character/CharacterAvatar";
 import { FullBodyCharacter } from "@/components/character/FullBodyCharacter";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { SpeechBubble } from "@/components/character/SpeechBubble";
 import { MinimalTopBar } from "@/components/character/MinimalTopBar";
 import { useCharacterVoice } from "@/components/character/useCharacterVoice";
@@ -550,7 +551,11 @@ export default function VaktaCharacterHome() {
       : -1;
 
   if (stage === "boot") {
-    return <div className="min-h-[100dvh] bg-[var(--paper-canvas)]" />;
+    return (
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--paper-canvas)]">
+        <VaktaMascot size="lg" mood="idle" interactive={false} trackCursor={false} />
+      </div>
+    );
   }
 
   return (
@@ -615,13 +620,18 @@ export default function VaktaCharacterHome() {
         {/* ────────────────────────────────────────────────────────── */}
         {stage === "select" && (
           <section className="w-full max-w-4xl space-y-7 text-center animate-[fade-up_280ms_ease-out]">
-            <div className="space-y-2">
-              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink-primary)]">
-                Pick your coach
-              </h1>
-              <p className="text-sm sm:text-base text-[var(--ink-body)]">
-                Each has their own personality &amp; Sarvam voice.
-              </p>
+            <div className="space-y-3">
+              <div className="flex justify-center">
+                <VaktaMascot size="lg" mood="waving" />
+              </div>
+              <div className="space-y-2">
+                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--ink-primary)]">
+                  Pick your coach
+                </h1>
+                <p className="text-sm sm:text-base text-[var(--ink-body)]">
+                  Each has their own personality &amp; Sarvam voice.
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">

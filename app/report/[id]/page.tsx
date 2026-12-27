@@ -26,6 +26,7 @@ import { ScoreDial } from "@/components/report/ScoreDial";
 import { TopicChecklist } from "@/components/report/TopicChecklist";
 import { GrammarDiff } from "@/components/report/GrammarDiff";
 import { CoachAudioPlayer } from "@/components/report/CoachAudioPlayer";
+import { VaktaMascot } from "@/components/character/VaktaMascot";
 import { DeliveryProsodyPanel } from "@/components/report/DeliveryProsodyPanel";
 import { SpeakingCraftPanel } from "@/components/report/SpeakingCraftPanel";
 import { getToastmastersBand } from "@/lib/audio-metrics";
@@ -174,9 +175,10 @@ export default function ReportPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col">
-        <TopNav step={4} />
-        <div className="flex-1 flex items-center justify-center text-[var(--ink-body)]">
-          Loading your Papercut Scorecard...
+        <TopNav />
+        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-[var(--ink-body)]">
+          <VaktaMascot size="lg" mood="thinking" interactive={false} />
+          <span>Loading your Papercut Scorecard...</span>
         </div>
       </div>
     );
@@ -185,9 +187,12 @@ export default function ReportPage() {
   if (!scorecard) {
     return (
       <div className="min-h-screen flex flex-col">
-        <TopNav step={4} />
+        <TopNav />
         <main className="mx-auto max-w-3xl px-4 py-12 text-center space-y-4">
           <PaperCard padding="lg" className="space-y-4">
+            <div className="flex justify-center">
+              <VaktaMascot size="lg" mood="idle" />
+            </div>
             <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
               Report not found
             </h1>
@@ -221,7 +226,7 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav step={4} />
+      <TopNav />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 space-y-5 sm:space-y-7">
         {/* Header */}
