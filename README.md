@@ -4,7 +4,7 @@
 
 ---
 
-## Demo Launch Video
+## Demo Video
 
 [![Watch the Vakta Demo Video on YouTube](public/screenshots/demo-poster.webp)](https://youtu.be/t3cDzJiMPLY)
 
