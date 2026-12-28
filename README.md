@@ -55,6 +55,16 @@
       <img src="public/screenshots/history.webp" alt="Vakta History" width="100%" />
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Content Studio · Cowork Prep</strong><br />
+      <img src="public/screenshots/content-studio.webp" alt="Vakta Content Studio Cowork Prep workbench" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Reports · Delivery &amp; Speaking Craft</strong><br />
+      <img src="public/screenshots/report-detail.webp" alt="Vakta report speaking craft and delivery details" width="100%" />
+    </td>
+  </tr>
 </table>
 
 ---
@@ -72,6 +82,7 @@
   - **Voice Input (Dictate)**: Dictate custom topics with clean punctuation via `dictate-v1`.
   - Practice in **English (`en-IN`)**, **Hindi (`hi-IN`)**, or **Marathi (`mr-IN`)** with automatic translation powered by **Mayura**.
 - **Snap Studio (`/studio`)**
+  - **Content Studio workbench**: Prepare a speaking script with Cowork Prep, edit lines and dubbing, and manage voices in Voice Lab.
   - Camera-first 3-minute video recording with live audio waveform and toggleable 3-word cue outlines.
   - **20+ SVG recording frame templates** across domain themes (PiP, Cue Card, Split, Minimal, Cinema Letterbox, Gradient Aura, Retro Camcorder, Kraft Paper, Tech Blueprint/Terminal, Finance Ticker/Ledger, Product Launch/Wireframe, Leadership Spotlight/Editorial, Science Lab/Orbit, and Custom Studio/Polaroid).
   - Supports **Mobile (portrait)** and **Laptop (landscape)** layouts with zoom controls.
