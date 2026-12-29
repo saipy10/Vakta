@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, History, Video } from "lucide-react";
+import { CalendarDays, Flame, History, Video } from "lucide-react";
 import { clsx } from "clsx";
 import { calculateStreakDays, loadScorecards } from "@/lib/storage";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -41,6 +41,15 @@ export function TopNav() {
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
+
+          <Link
+            href="/daily"
+            title="Daily challenge"
+            aria-label="Daily challenge"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] text-[var(--ink-primary)] hover:bg-[var(--paper-kraft)]"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+          </Link>
 
           <Link
             href="/studio"

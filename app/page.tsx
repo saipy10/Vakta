@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { DailyHabitCard } from "@/components/history/DailyHabitCard";
 import {
   AlertCircle,
   ArrowLeft,
@@ -826,6 +827,7 @@ export default function VaktaCharacterHome() {
                       Switch coach
                     </button>
                   </div>
+                  <DailyHabitCard />
                 </>
               )}
 

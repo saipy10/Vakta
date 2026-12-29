@@ -230,12 +230,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Step 2: Sarvam 105B evaluation in the chosen character's voice
+    const isDaily = formData.get("practiceMode") === "daily";
+    const dailyFocus = String(formData.get("focus") || "").slice(0, 240);
     const evalPrompt = `${character.personalityPrompt}
 
-You just listened to a speaker read the following practice lines AS IF speaking to "${audience}" (Category: ${domain}, Topic: "${topicTitle}").
+${isDaily
+  ? `You are evaluating a spontaneous 60-second speaking challenge for "${audience}". Topic: "${topicTitle}". Today's coaching focus: ${dailyFocus}. Evaluate relevance, structure, clarity and delivery. Give feedback on the focus where supported by the transcript.`
+  : `You just listened to a speaker read the following practice lines AS IF speaking to "${audience}" (Category: ${domain}, Topic: "${topicTitle}").`}
 
-LINES THEY WERE ASKED TO READ:
-${scriptLines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
+${isDaily ? "This is an unscripted response." : `LINES THEY WERE ASKED TO READ:
+${scriptLines.map((l, i) => `${i + 1}. ${l}`).join("\n")}`}
 
 WHAT THEY ACTUALLY SAID (Saaras verbatim transcript):
 """
@@ -253,8 +257,8 @@ OBJECTIVE ACOUSTIC & DELIVERY SIGNALS:
 - Fillers detected: ${ling.fillerCount} (${ling.fillerRatePerMin}/min) [${ling.fillerWordsFound.join(", ")}]
 
 EVALUATE HONESTLY (no sugar-coating, no vague praise):
-- Did they sound like they were truly talking to "${audience}", or just reading words off a screen?
-- Check pace, energy/monotony, pauses, pitch variation, clarity, fillers, and script fidelity.
+- ${isDaily ? `Did they address "${audience}" and stay on topic?` : `Did they sound like they were truly talking to "${audience}", or just reading words off a screen?`}
+- Check pace, energy/monotony, pauses, pitch variation, clarity, fillers, and ${isDaily ? "topic relevance" : "script fidelity"}.
 - Keep EVERYTHING ultra-concise and high-signal so it reads cleanly on a minimal screen.
 
 "spokenVerdict": 2–3 natural spoken sentences (max 50 words) written directly AS ${character.name} talking to the speaker. Mention what worked briefly, clearly name what's lacking, and give the #1 fix for the next take. NO markdown, NO bullets, NO emojis.
@@ -291,7 +295,7 @@ Return ONLY valid JSON:
     { "dimension": "Delivery & Energy", "score": 0-100, "confidence": 0.85, "rationale": "1 short sentence" },
     { "dimension": "Clarity & Pace", "score": 0-100, "confidence": 0.85, "rationale": "1 short sentence" },
     { "dimension": "Audience Presence", "score": 0-100, "confidence": 0.85, "rationale": "1 short sentence" },
-    { "dimension": "Line Fidelity", "score": 0-100, "confidence": 0.85, "rationale": "1 short sentence" }
+    { "dimension": "${isDaily ? "Topic Relevance" : "Line Fidelity"}", "score": 0-100, "confidence": 0.85, "rationale": "1 short sentence" }
   ]
 }`;
 
@@ -414,7 +418,8 @@ Return ONLY valid JSON:
           rubricFidelity: {
             type: "score",
             instructions:
-              "Rate how completely and accurately the speaker conveyed the given scriptLines.",
+              isDaily ? "Rate how directly and substantively the speaker addressed the topicTitle." :
+                "Rate how completely and accurately the speaker conveyed the given scriptLines.",
             criteria: rubricLabels,
           },
         },
@@ -425,7 +430,7 @@ Return ONLY valid JSON:
         { key: "rubricDelivery", dimension: "Delivery & Energy" },
         { key: "rubricClarity", dimension: "Clarity & Pace" },
         { key: "rubricPresence", dimension: "Audience Presence" },
-        { key: "rubricFidelity", dimension: "Line Fidelity" },
+        { key: "rubricFidelity", dimension: isDaily ? "Topic Relevance" : "Line Fidelity" },
       ];
       const existingByDim = new Map(
         prismRubric.map((r) => [r.dimension.toLowerCase(), r])

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flame, History, Video, Volume2, VolumeX } from "lucide-react";
+import { CalendarDays, Flame, History, Video, Volume2, VolumeX } from "lucide-react";
 import { clsx } from "clsx";
 import { getCharacter, type CharacterId } from "@/lib/characters";
 import { calculateStreakDays, loadScorecards } from "@/lib/storage";
@@ -73,6 +73,15 @@ export function MinimalTopBar({
           )}
 
           <ThemeToggle />
+
+          <Link
+            href="/daily"
+            title="Daily challenge"
+            aria-label="Daily challenge"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[var(--ink-outline)] bg-[var(--paper-card)] text-[var(--ink-primary)] hover:bg-[var(--paper-kraft)]"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+          </Link>
 
           {onToggleMute && (
             <button
